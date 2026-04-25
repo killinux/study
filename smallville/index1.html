@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斯坦福小镇（Generative Agents）方向调研</title>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: #1a1a2e;
+  color: #e0e0e0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.8;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== Sidebar Navigation ===== */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 280px;
+  height: 100vh;
+  background: #16162a;
+  border-right: 1px solid #2a2a4a;
+  overflow-y: auto;
+  z-index: 100;
+  padding: 20px 0;
+  transition: transform 0.3s ease;
+}
+.sidebar-title {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #6a6a9a;
+  padding: 0 20px 15px;
+  border-bottom: 1px solid #2a2a4a;
+  margin-bottom: 10px;
+}
+.sidebar nav a {
+  display: block;
+  padding: 10px 20px;
+  color: #a0a0c0;
+  text-decoration: none;
+  font-size: 0.9rem;
+  border-left: 3px solid transparent;
+  transition: all 0.2s;
+}
+.sidebar nav a:hover, .sidebar nav a.active {
+  color: #4facfe;
+  background: rgba(79, 172, 254, 0.08);
+  border-left-color: #4facfe;
+}
+.sidebar nav a .nav-num {
+  display: inline-block;
+  width: 28px;
+  font-weight: 700;
+  color: #4facfe;
+  opacity: 0.7;
+}
+
+/* Hamburger button (mobile) */
+.menu-toggle {
+  display: none;
+  position: fixed;
+  top: 12px; left: 12px;
+  z-index: 200;
+  background: #16162a;
+  border: 1px solid #4facfe;
+  color: #4facfe;
+  font-size: 1.4rem;
+  width: 40px; height: 40px;
+  border-radius: 6px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Main Content ===== */
+.main {
+  margin-left: 280px;
+  flex: 1;
+  max-width: 900px;
+  padding: 40px 50px 80px;
+}
+
+/* ===== Hero / Header ===== */
+.hero {
+  text-align: center;
+  padding: 60px 0 40px;
+  border-bottom: 1px solid #2a2a4a;
+  margin-bottom: 50px;
+}
+.hero h1 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+}
+.hero .date {
+  color: #7a7a9a;
+  font-size: 0.95rem;
+}
+
+/* ===== Typography ===== */
+.chapter { margin-bottom: 60px; scroll-margin-top: 20px; }
+h1, h2, h3, h4 {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+.chapter > h1 { font-size: 2rem; margin: 0 0 30px; padding-bottom: 12px; border-bottom: 2px solid #2a2a4a; }
+h2 { font-size: 1.5rem; margin: 35px 0 18px; }
+h3 { font-size: 1.2rem; margin: 25px 0 12px; }
+h4 { font-size: 1.05rem; margin: 20px 0 10px; }
+
+p { margin: 12px 0; }
+
+a { color: #4facfe; text-decoration: none; border-bottom: 1px solid rgba(79,172,254,0.3); transition: border-color 0.2s; }
+a:hover { border-bottom-color: #4facfe; }
+
+strong { color: #f0f0f0; }
+
+hr { border: none; height: 1px; background: #2a2a4a; margin: 35px 0; }
+
+/* ===== Code ===== */
+code {
+  background: #0d0d1a;
+  color: #00f2fe;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: "Fira Code", "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  font-size: 0.88em;
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a4a;
+  border-radius: 8px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 16px 0;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  padding: 0;
+  color: #c8c8e8;
+  font-size: 0.85rem;
+}
+
+/* ===== Tables ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  border: 1px solid #2a2a4a;
+  padding: 10px 14px;
+  text-align: left;
+}
+th {
+  background: #1e1e3a;
+  color: #4facfe;
+  font-weight: 600;
+}
+tr:nth-child(even) { background: rgba(79, 172, 254, 0.04); }
+tr:hover { background: rgba(79, 172, 254, 0.08); }
+
+/* ===== Blockquote / Collapsible Abstract ===== */
+details.abstract {
+  background: #12122a;
+  border-left: 4px solid #4facfe;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+  padding: 0;
+}
+details.abstract summary {
+  padding: 12px 18px;
+  cursor: pointer;
+  color: #7a9abe;
+  font-size: 0.9rem;
+  font-weight: 600;
+  user-select: none;
+  list-style: none;
+}
+details.abstract summary::-webkit-details-marker { display: none; }
+details.abstract summary::before {
+  content: "▶ ";
+  font-size: 0.7rem;
+  transition: transform 0.2s;
+  display: inline-block;
+  margin-right: 6px;
+}
+details.abstract[open] summary::before {
+  content: "▼ ";
+}
+details.abstract .abstract-content {
+  padding: 0 18px 14px;
+  color: #b0b0c8;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+/* ===== Lists ===== */
+ul, ol { margin: 10px 0 10px 24px; }
+li { margin: 5px 0; }
+li ul, li ol { margin: 4px 0 4px 20px; }
+
+/* checkbox style */
+li.task-item { list-style: none; margin-left: -20px; }
+li.task-item::before { content: none; }
+
+/* ===== Back to Top ===== */
+.back-to-top {
+  position: fixed;
+  bottom: 30px; right: 30px;
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  color: #1a1a2e;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(79,172,254,0.3);
+  z-index: 150;
+  transition: transform 0.2s;
+}
+.back-to-top:hover { transform: scale(1.1); }
+.back-to-top.visible { display: flex; }
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .main { margin-left: 0; padding: 20px 20px 60px; max-width: 100%; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .menu-toggle { display: flex; }
+  .hero { padding-top: 70px; }
+  .hero h1 { font-size: 1.6rem; }
+  pre { font-size: 0.8rem; }
+  table { font-size: 0.82rem; }
+  th, td { padding: 6px 8px; }
+}
+
+/* ===== Print ===== */
+@media print {
+  body { background: #fff; color: #222; }
+  .sidebar, .menu-toggle, .back-to-top { display: none !important; }
+  .main { margin-left: 0; max-width: 100%; padding: 20px; }
+  h1, h2, h3, h4 { background: none; -webkit-text-fill-color: #1a1a2e; color: #1a1a2e; }
+  a { color: #1a5276; border-bottom: none; }
+  pre, code { background: #f4f4f4; color: #333; border-color: #ccc; }
+  table { border-color: #ccc; }
+  th { background: #eee; color: #333; }
+  tr:nth-child(even) { background: #f9f9f9; }
+  details.abstract { background: #f6f6f6; border-left-color: #3498db; }
+  details.abstract[open] .abstract-content { color: #444; }
+  .hero h1 { -webkit-text-fill-color: #1a5276; }
+  strong { color: #111; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile menu toggle -->
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-title">章节导航</div>
+  <nav>
+    <a href="#ch01"><span class="nav-num">01</span> 全景概览</a>
+    <a href="#ch02"><span class="nav-num">02</span> 核心论文精读</a>
+    <a href="#ch03"><span class="nav-num">03</span> 技术架构详解</a>
+    <a href="#ch04"><span class="nav-num">04</span> 分类体系与发展脉络</a>
+    <a href="#ch05"><span class="nav-num">05</span> 论文清单</a>
+    <a href="#ch06"><span class="nav-num">06</span> 开源资源与实践</a>
+    <a href="#ch07"><span class="nav-num">07</span> 应用场景与商业化</a>
+    <a href="#ch08"><span class="nav-num">08</span> 瓶颈挑战与未来方向</a>
+    <a href="#ch09"><span class="nav-num">09</span> 自查清单</a>
+    <a href="#ch10"><span class="nav-num">10</span> 持续跟进与热点融合</a>
+    <a href="#ch11"><span class="nav-num">11</span> Memory Retrieval 专题</a>
+  </nav>
+</aside>
+
+<!-- Main content -->
+<div class="main">
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <h1>斯坦福小镇（Generative Agents）方向调研</h1>
+  <p class="date">调研时间：2026-04-06</p>
+</header>
+
+<!-- ==================== 01 全景概览 ==================== -->
+<section class="chapter" id="ch01">
+<h1>01 全景概览</h1>
+
+<h2>一句话定义</h2>
+<p><strong>斯坦福小镇（Generative Agents）</strong> 是斯坦福大学于2023年提出的研究项目，核心思想是：用大语言模型（LLM）驱动多个智能体（Agent），让它们在一个类似《The Sims》的虚拟小镇中自主生活、社交、规划，从而涌现出可信的类人社会行为。</p>
+
+<h2>核心问题</h2>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract</summary>
+  <div class="abstract-content"><strong>能否仅通过 LLM + 记忆机制，让计算机智能体展现出可信的、持续的、社会化的人类行为？</strong></div>
+</details>
+
+<p>具体子问题包括：</p>
+<ol>
+  <li>如何让智能体拥有长期记忆并能有效检索？</li>
+  <li>如何让智能体基于过去经验进行反思和抽象？</li>
+  <li>如何让智能体制定和调整日常计划？</li>
+  <li>多个智能体之间如何自然地交互和协作？</li>
+</ol>
+
+<h2>为什么重要</h2>
+
+<h3>学术价值</h3>
+<ul>
+  <li><strong>认知科学</strong>：验证"记忆-反思-规划"框架是否足以模拟人类行为</li>
+  <li><strong>社会科学</strong>：提供低成本的社会实验沙盒（政策模拟、舆论传播等）</li>
+  <li><strong>AI 研究</strong>：推动了 LLM Agent 从"工具调用"到"自主行为"的范式转变</li>
+</ul>
+
+<h3>产业价值</h3>
+<ul>
+  <li><strong>游戏</strong>：智能 NPC，告别脚本式对话</li>
+  <li><strong>元宇宙/虚拟社交</strong>：AI 驱动的虚拟居民</li>
+  <li><strong>用户研究</strong>：模拟用户行为进行产品测试</li>
+  <li><strong>教育/培训</strong>：模拟社交场景进行训练</li>
+</ul>
+
+<h2>研究定位</h2>
+<pre><code>LLM 基础能力（推理/规划/工具使用）
+        │
+        ▼
+┌─────────────────────────┐
+│   LLM-based Agent       │
+│  ┌───────┐ ┌──────────┐ │
+│  │单智能体│ │多智能体   │ │
+│  │(AutoGPT│ │          │ │
+│  │ToolUse)│ │┌────────┐│ │
+│  └───────┘ ││合作型  ││ │   ← MetaGPT, ChatDev
+│            ││(任务分工)││ │
+│            │├────────┤│ │
+│            ││竞争型  ││ │   ← 辩论、博弈
+│            ││(对抗博弈)││ │
+│            │├────────┤│ │
+│            ││社会模拟 ││ │   ← ★ 斯坦福小镇在这里
+│            ││(行为涌现)││ │
+│            │└────────┘│ │
+│            └──────────┘ │
+└─────────────────────────┘
+        │
+        ▼
+应用（游戏NPC / 社科研究 / 虚拟社交 / 用户仿真）</code></pre>
+
+<h2>关键术语</h2>
+<table>
+  <thead><tr><th>术语</th><th>英文</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td>生成式智能体</td><td>Generative Agent</td><td>由 LLM 驱动、具备记忆和规划能力的自主智能体</td></tr>
+    <tr><td>记忆流</td><td>Memory Stream</td><td>智能体的经历记录，按时间排列的观察/行动序列</td></tr>
+    <tr><td>反思</td><td>Reflection</td><td>智能体从记忆中提炼高层抽象认知的过程</td></tr>
+    <tr><td>规划</td><td>Planning</td><td>智能体制定和调整日常行为计划的过程</td></tr>
+    <tr><td>可信行为</td><td>Believable Behavior</td><td>人类观察者认为"像真人"的行为</td></tr>
+    <tr><td>涌现行为</td><td>Emergent Behavior</td><td>未被显式编程但自然产生的群体行为</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ==================== 02 核心论文精读 ==================== -->
+<section class="chapter" id="ch02">
+<h1>02 核心论文精读</h1>
+
+<h2>开山之作</h2>
+
+<h3>Generative Agents: Interactive Simulacra of Human Behavior</h3>
+
+<ul>
+  <li><strong>作者</strong>: Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein</li>
+  <li><strong>机构</strong>: Stanford University, Google Research</li>
+  <li><strong>发表</strong>: UIST 2023 (ACM Symposium on User Interface Software and Technology), Best Paper Award</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2304.03442">https://arxiv.org/abs/2304.03442</a></li>
+  <li><strong>代码</strong>: <a href="https://github.com/joonspk-research/generative_agents">https://github.com/joonspk-research/generative_agents</a></li>
+</ul>
+
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Believable proxies of human behavior can empower interactive applications ranging from immersive environments to rehearsal spaces for interpersonal communication to prototyping tools. In this paper, we introduce generative agents--computational software agents that simulate believable human behavior. Generative agents wake up, cook breakfast, and head to work; artists paint, while authors write; they form opinions, notice each other, and initiate conversations; they remember and reflect on days past as they plan the next day. To enable generative agents, we describe an architecture that extends a large language model to store a complete record of the agent's experiences using natural language, synthesize those memories over time into higher-level reflections, and retrieve them dynamically to plan behavior. We instantiate generative agents to populate an interactive sandbox environment inspired by The Sims, where end users can interact with a small town of twenty five agents using natural language. In an evaluation, these generative agents produce believable individual and emergent social behaviors: for example, starting with only a single user-specified notion that one agent wants to throw a Valentine's Day party, the agents autonomously spread invitations to the party over the next two days, make new acquaintances, ask each other out on dates to the party, and coordinate to show up for the party together at the right time. We demonstrate through ablation that the components of our agent architecture--observation, planning, and reflection--each contribute critically to the believability of agent behavior. By fusing large language models with computational, interactive agents, this work introduces architectural and interaction patterns for enabling believable simulations of human behavior.</div>
+<p><strong>中文摘要：</strong>可信的人类行为代理能够赋能多种交互式应用，从沉浸式环境到人际沟通的排练空间，再到原型设计工具。本文提出了生成式智能体（Generative Agents）——一种模拟可信人类行为的计算软件智能体。生成式智能体会起床、做早餐、去上班；画家作画、作家写作；它们形成观点、注意到彼此并发起对话；它们回忆和反思过去，并规划未来。为实现生成式智能体，我们描述了一种架构，该架构扩展大语言模型（LLM），以自然语言存储智能体经历的完整记录，随时间将这些记忆综合为更高层次的反思（Reflection），并动态检索（Retrieval）以规划行为。我们将生成式智能体部署在一个受《模拟人生》启发的交互式沙盒环境中，终端用户可以通过自然语言与一个拥有25个智能体的小镇互动。在评估中，这些生成式智能体产生了可信的个体行为和涌现社会行为（Emergent Social Behaviors）：例如，仅从一个用户指定的概念——某个智能体想举办情人节派对——出发，智能体在接下来两天内自主传播派对邀请、结识新朋友、互相邀请约会、并协调在正确的时间一起出席派对。我们通过消融实验（Ablation）证明，智能体架构的各组件——观察（Observation）、规划（Planning）和反思（Reflection）——都对行为可信度具有关键贡献。通过将大语言模型与计算式交互智能体融合，本工作引入了实现可信人类行为模拟的架构和交互模式。</p>
+</details>
+
+<h4>核心贡献</h4>
+<ol>
+  <li><strong>提出了完整的生成式智能体架构</strong>：Memory Stream + Retrieval + Reflection + Planning</li>
+  <li><strong>构建了 Smallville 虚拟小镇</strong>：25个智能体在其中自主生活两天</li>
+  <li><strong>发现了涌现社会行为</strong>：信息扩散、关系形成、活动协调（如自发组织情人节派对）</li>
+  <li><strong>设计了评估框架</strong>：通过人类评估验证智能体行为的可信度</li>
+</ol>
+
+<h4>实验设计</h4>
+<ul>
+  <li><strong>环境</strong>：像素风格的小镇地图，包含住宅、咖啡店、公园、学校等场所</li>
+  <li><strong>智能体数量</strong>：25个，每个有独特的身份背景和人际关系</li>
+  <li><strong>运行时间</strong>：模拟2天的小镇生活</li>
+  <li><strong>LLM backbone</strong>：GPT-3.5-turbo（部分实验用 GPT-4）</li>
+</ul>
+
+<h4>关键实验发现</h4>
+<table>
+  <thead><tr><th>涌现行为</th><th>描述</th></tr></thead>
+  <tbody>
+    <tr><td>信息扩散</td><td>Isabella 提到要办情人节派对 → 消息在2天内通过社交网络传播给了多个角色</td></tr>
+    <tr><td>关系演化</td><td>角色之间基于对话逐渐建立新关系</td></tr>
+    <tr><td>协调行为</td><td>多个角色自发协调时间参加派对</td></tr>
+    <tr><td>日常习惯</td><td>角色维持了一致的日常作息（起床、吃饭、工作、社交）</td></tr>
+  </tbody>
+</table>
+
+<h4>消融实验结论</h4>
+<table>
+  <thead><tr><th>移除组件</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td>移除 Reflection</td><td>行为可信度显著下降，智能体无法进行高层推理</td></tr>
+    <tr><td>移除 Planning</td><td>行为变得随机，缺乏连贯性</td></tr>
+    <tr><td>移除 Memory Retrieval（改为全部记忆）</td><td>检索效率下降，行为不够针对性</td></tr>
+    <tr><td>仅保留最近记忆</td><td>丢失重要历史信息，行为一致性差</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>同一团队的后续工作</h2>
+
+<h3>Generative Agent Simulations of 1,000 People (2024)</h3>
+<ul>
+  <li><strong>作者</strong>: Joon Sung Park et al.</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2411.10109">https://arxiv.org/abs/2411.10109</a></li>
+</ul>
+
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">The promise of human behavioral simulation--general-purpose computational agents that replicate human behavior across domains--could enable broad applications in policymaking and social science. We present a novel agent architecture that simulates the attitudes and behaviors of 1,052 real individuals--applying large language models to qualitative interviews about their lives, then measuring how well these agents replicate the attitudes and behaviors of the individuals that they represent. The generative agents replicate participants' responses on the General Social Survey 85% as accurately as participants replicate their own answers two weeks later, and perform comparably in predicting personality traits and outcomes in experimental replications. Our architecture reduces accuracy biases across racial and ideological groups compared to agents given demographic descriptions. This work provides a foundation for new tools that can help investigate individual and collective behavior.</div>
+<p><strong>中文摘要：</strong>人类行为模拟的愿景——能够跨领域复制人类行为的通用计算智能体——可以在政策制定和社会科学中实现广泛应用。我们提出了一种新型智能体架构，模拟1,052名真实个体的态度和行为——将大语言模型（LLM）应用于关于其生活的定性访谈，然后衡量这些智能体复制其所代表个体的态度和行为的准确程度。生成式智能体在综合社会调查（General Social Survey）上复现参与者回答的准确率达85%，与参与者两周后复现自己回答的准确率相当，并在人格特质预测和实验复制结果方面表现相当。与仅给定人口统计描述的智能体相比，我们的架构降低了跨种族和意识形态群体的准确性偏差。本工作为研究个体和集体行为的新工具奠定了基础。</p>
+</details>
+
+<ul>
+  <li><strong>核心贡献</strong>: 将规模从25人扩展到1,052人，每个智能体基于真实人类的深度访谈数据构建，验证了大规模社会模拟的可行性</li>
+  <li><strong>关键发现</strong>: 智能体在 General Social Survey 上复现真人回答的准确率达85%，与真人两周后复现自己回答的准确率相当</li>
+</ul>
+
+<h3>Social Simulacra: Creating Populated Prototypes for Social Computing Systems (2022, 前序工作)</h3>
+<ul>
+  <li><strong>作者</strong>: Joon Sung Park, Lindsay Popowski, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein</li>
+  <li><strong>发表</strong>: UIST 2022</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2208.04024">https://arxiv.org/abs/2208.04024</a></li>
+</ul>
+
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Social computing prototypes probe the social behaviors that may arise in an envisioned system design. This prototyping practice is currently limited to recruiting small groups of people. Unfortunately, many challenges do not arise until a system is populated at a larger scale. Can a designer understand how a social system might behave when populated, and make adjustments to the design before the system falls prey to such challenges? We introduce social simulacra, a prototyping technique that generates a breadth of realistic social interactions that may emerge when a social computing system is populated. Social simulacra take as input the designer's description of a community's design -- goal, rules, and member personas -- and produce as output an instance of that design with simulated behavior, including posts, replies, and anti-social behaviors. We demonstrate that social simulacra shift the behaviors that they generate appropriately in response to design changes, and that they enable exploration of "what if?" scenarios where community members or moderators intervene. To power social simulacra, we contribute techniques for prompting a large language model to generate thousands of distinct community members and their social interactions with each other. In evaluations, we show that participants are often unable to distinguish social simulacra from actual community behavior and that social computing designers successfully refine their social computing designs when using social simulacra.</div>
+<p><strong>中文摘要：</strong>社会计算原型（Social Computing Prototypes）用于探索预想系统设计中可能出现的社会行为。当前的原型实践仅限于招募小规模人群，但许多挑战只有在系统达到更大规模时才会浮现。设计者能否在系统被大规模使用之前就理解其行为模式并做出调整？我们提出了社会拟像（Social Simulacra），一种原型技术，能够生成社会计算系统被填充后可能涌现的广泛真实社交互动。社会拟像以设计者对社区的描述作为输入——包括目标、规则和成员画像——并输出包含模拟行为的设计实例，涵盖帖子、回复和反社会行为。我们证明社会拟像能够根据设计变更适当地调整其生成的行为，并支持探索"如果...会怎样？"的场景。为驱动社会拟像，我们贡献了提示大语言模型生成数千个不同社区成员及其社交互动的技术。评估表明，参与者通常无法区分社会拟像与真实社区行为，且社会计算设计者在使用社会拟像时能成功改进其设计。</p>
+</details>
+
+<ul>
+  <li><strong>核心贡献</strong>: 斯坦福小镇的思想前身，用 LLM 模拟在线社区中的用户行为，生成社交平台原型。评估者常常无法区分模拟行为和真实社区行为</li>
+</ul>
+
+<hr>
+
+<h2>最重要的相关工作</h2>
+
+<h3>1. AgentSims: An Open-Source Sandbox for Large Language Model Evaluation (2023)</h3>
+<ul>
+  <li><strong>作者</strong>: Jiaju Lin et al.</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2308.04026">https://arxiv.org/abs/2308.04026</a></li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">With ChatGPT-like large language models (LLM) prevailing in the community, how to evaluate the ability of LLMs is an open question. Existing evaluation methods suffer from following shortcomings: (1) constrained evaluation abilities, (2) vulnerable benchmarks, (3) unobjective metrics. We suggest that task-based evaluation, where LLM agents complete tasks in a simulated environment, is a one-for-all solution to solve above problems. We present AgentSims, an easy-to-use infrastructure for researchers from all disciplines to test the specific capacities they are interested in. Researchers can build their evaluation tasks by adding agents and buildings on an interactive GUI or deploy and test new support mechanisms, i.e. memory, planning and tool-use systems, by a few lines of codes.</div>
+<p><strong>中文摘要：</strong>随着类ChatGPT的大语言模型（LLM）在学术界的普及，如何评估LLM的能力是一个开放性问题。现有评估方法存在以下不足：(1) 评估能力受限，(2) 基准测试脆弱，(3) 指标不够客观。我们认为基于任务的评估——让LLM智能体在模拟环境中完成任务——是解决上述问题的通用方案。我们提出AgentSims，一个易用的基础设施，支持各学科研究者测试其关注的特定能力。研究者可以通过交互式GUI添加智能体和建筑来构建评估任务，或通过几行代码部署和测试新的支撑机制，包括记忆（Memory）、规划（Planning）和工具使用（Tool-use）系统。</p>
+</details>
+<ul>
+  <li><strong>核心</strong>: 开源的智能体社会模拟平台，支持自定义场景和评估，通过 GUI 添加智能体和建筑</li>
+</ul>
+
+<h3>2. CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society (2023)</h3>
+<ul>
+  <li><strong>作者</strong>: Guohao Li et al. (KAUST)</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2303.17760">https://arxiv.org/abs/2303.17760</a></li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">The rapid advancement of chat-based language models has led to remarkable progress in complex task-solving. However, their success heavily relies on human input to guide the conversation, which can be challenging and time-consuming. This paper explores the potential of building scalable techniques to facilitate autonomous cooperation among communicative agents, and provides insight into their "cognitive" processes. To address the challenges of achieving autonomous cooperation, we propose a novel communicative agent framework named role-playing. Our approach involves using inception prompting to guide chat agents toward task completion while maintaining consistency with human intentions. We showcase how role-playing can be used to generate conversational data for studying the behaviors and capabilities of a society of agents, providing a valuable resource for investigating conversational language models.</div>
+<p><strong>中文摘要：</strong>基于对话的语言模型的快速发展在复杂任务求解方面取得了显著进展。然而，它们的成功严重依赖人类输入来引导对话，这既具挑战性又耗时。本文探索了构建可扩展技术以促进通信智能体（Communicative Agents）之间自主合作的潜力，并提供了对其"认知"过程的洞察。为应对实现自主合作的挑战，我们提出了一种名为角色扮演（Role-playing）的新型通信智能体框架。我们的方法使用起始提示（Inception Prompting）引导对话智能体完成任务，同时保持与人类意图的一致性。我们展示了角色扮演如何用于生成对话数据，以研究智能体社会的行为和能力，为研究对话语言模型提供了宝贵资源。</p>
+</details>
+<ul>
+  <li><strong>核心</strong>: 提出角色扮演（role-playing）框架和 inception prompting 技术，让两个智能体通过对话协作完成任务</li>
+  <li><strong>意义</strong>: 最早系统研究多智能体对话协作的工作之一</li>
+</ul>
+
+<h3>3. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework (2023)</h3>
+<ul>
+  <li><strong>作者</strong>: Sirui Hong et al.</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2308.00352">https://arxiv.org/abs/2308.00352</a></li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Remarkable progress has been made on automated problem solving through societies of agents based on large language models (LLMs). Existing LLM-based multi-agent systems can already solve simple dialogue tasks. Solutions to more complex tasks, however, are complicated through logic inconsistencies due to cascading hallucinations caused by naively chaining LLMs. Here we introduce MetaGPT, an innovative meta-programming framework incorporating efficient human workflows into LLM-based multi-agent collaborations. MetaGPT encodes Standardized Operating Procedures (SOPs) into prompt sequences for more streamlined workflows, thus allowing agents with human-like domain expertise to verify intermediate results and reduce errors. MetaGPT utilizes an assembly line paradigm to assign diverse roles to various agents, efficiently breaking down complex tasks into subtasks involving many agents working together.</div>
+<p><strong>中文摘要：</strong>基于大语言模型（LLM）的智能体社会在自动化问题求解方面取得了显著进展。现有的基于LLM的多智能体系统已经能够解决简单的对话任务。然而，更复杂任务的解决方案因朴素链接LLM导致的级联幻觉（Cascading Hallucinations）引起的逻辑不一致而变得困难。我们提出MetaGPT，一个创新的元编程（Meta-programming）框架，将高效的人类工作流融入基于LLM的多智能体协作。MetaGPT将标准化操作流程（SOPs）编码为提示序列以实现更精简的工作流，从而允许具有类人领域专业知识的智能体验证中间结果并减少错误。MetaGPT采用流水线范式为各智能体分配不同角色，高效地将复杂任务分解为多个智能体协作完成的子任务。</p>
+</details>
+<ul>
+  <li><strong>核心</strong>: 将软件工程的标准化流程（SOP）融入多智能体协作，每个智能体扮演不同角色（产品经理、架构师、工程师等）</li>
+  <li><strong>与斯坦福小镇区别</strong>: MetaGPT 侧重任务协作，小镇侧重社会模拟</li>
+</ul>
+
+<h3>4. Voyager: An Open-Ended Embodied Agent with Large Language Models (2023)</h3>
+<ul>
+  <li><strong>作者</strong>: Guanzhi Wang et al. (NVIDIA)</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2305.16291">https://arxiv.org/abs/2305.16291</a></li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">We introduce Voyager, the first LLM-powered embodied lifelong learning agent in Minecraft that continuously explores the world, acquires diverse skills, and makes novel discoveries without human intervention. Voyager consists of three key components: 1) an automatic curriculum that maximizes exploration, 2) an ever-growing skill library of executable code for storing and retrieving complex behaviors, and 3) a new iterative prompting mechanism that incorporates environment feedback, execution errors, and self-verification for program improvement. Voyager interacts with GPT-4 via blackbox queries, which bypasses the need for model parameter fine-tuning. Empirically, Voyager shows strong in-context lifelong learning capability and exhibits exceptional proficiency in playing Minecraft. It obtains 3.3x more unique items, travels 2.3x longer distances, and unlocks key tech tree milestones up to 15.3x faster than prior SOTA.</div>
+<p><strong>中文摘要：</strong>我们提出Voyager，首个在Minecraft中由LLM驱动的具身终身学习智能体（Embodied Lifelong Learning Agent），能够持续探索世界、习得多样技能并做出新发现，无需人类干预。Voyager由三个关键组件构成：1) 最大化探索的自动课程体系（Automatic Curriculum），2) 不断增长的技能库（Skill Library），以可执行代码形式存储和检索复杂行为，3) 一种新型迭代提示机制（Iterative Prompting），融合环境反馈、执行错误和自我验证以改进程序。Voyager通过黑盒查询与GPT-4交互，无需模型参数微调。实验表明，Voyager展现出强大的上下文终身学习能力和卓越的Minecraft游戏能力：获取独特物品数量为前SOTA的3.3倍，旅行距离为2.3倍，解锁关键科技树里程碑的速度最快达15.3倍。</p>
+</details>
+<ul>
+  <li><strong>核心</strong>: 在 Minecraft 中实现持续探索和技能积累的智能体，首个 LLM 驱动的具身终身学习智能体</li>
+  <li><strong>与小镇关系</strong>: 都使用记忆+规划，但 Voyager 是单智能体+具身环境</li>
+</ul>
+
+<h3>5. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation (2023)</h3>
+<ul>
+  <li><strong>作者</strong>: Qingyun Wu et al. (Microsoft)</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2308.08155">https://arxiv.org/abs/2308.08155</a></li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">AutoGen is an open-source framework that allows developers to build LLM applications via multiple agents that can converse with each other to accomplish tasks. AutoGen agents are customizable, conversable, and can operate in various modes that employ combinations of LLMs, human inputs, and tools. Using AutoGen, developers can also flexibly define agent interaction behaviors. Both natural language and computer code can be used to program flexible conversation patterns for different applications. AutoGen serves as a generic infrastructure to build diverse applications of various complexities and LLM capacities.</div>
+<p><strong>中文摘要：</strong>AutoGen是一个开源框架，允许开发者通过多个可相互对话的智能体构建LLM应用以完成任务。AutoGen智能体可定制、可对话，并能在多种模式下运行，支持LLM、人类输入和工具的组合使用。开发者还可以灵活定义智能体交互行为。自然语言和计算机代码均可用于编程灵活的对话模式，适用于不同应用场景。AutoGen作为通用基础设施，可构建不同复杂度和LLM能力的多样化应用。</p>
+</details>
+<ul>
+  <li><strong>核心</strong>: 通用的多智能体对话框架，支持灵活的智能体编排，LLM+人类+工具混合模式</li>
+  <li><strong>意义</strong>: 提供了构建多智能体系统的工程化工具</li>
+</ul>
+
+<h3>6. Humanoid Agents: Platform for Simulating Human-like Generative Agents (2023)</h3>
+<ul>
+  <li><strong>作者</strong>: Zhilin Wang et al.</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2310.05418">https://arxiv.org/abs/2310.05418</a></li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">We propose a system that enhances generative agents to function more like humans by incorporating three System 1 processing elements: basic needs (e.g. hunger, health and energy), emotion, and closeness in relationships. These dynamic components enable agents to customize their daily routines and interactions based on their evolving states. The platform is extensible to diverse scenarios and additional human behavior factors, featuring a Unity WebGL visualization interface and an interactive dashboard for monitoring agent conditions over time.</div>
+<p><strong>中文摘要：</strong>我们提出一个系统，通过融入三种系统1（System 1）加工元素来增强生成式智能体使其更像人类：基本需求（如饥饿、健康和能量）、情绪（Emotion）和关系亲密度（Closeness in Relationships）。这些动态组件使智能体能够根据其不断变化的状态自定义日常作息和交互行为。该平台可扩展至多样化场景和额外的人类行为因素，具有Unity WebGL可视化界面和用于监控智能体状态随时间变化的交互式仪表盘。</p>
+</details>
+<ul>
+  <li><strong>核心</strong>: 在斯坦福小镇基础上增加了基本需求系统（饥饿、健康、能量）、情绪和关系亲密度，使行为更加真实</li>
+  <li><strong>与小镇关系</strong>: 直接扩展，增加了 System 1（快思考）层面的生理/情感驱动</li>
+</ul>
+
+<h3>7. S3: Social-network Simulation System (2023)</h3>
+<ul>
+  <li><strong>作者</strong>: Chen Gao et al. (清华)</li>
+  <li><strong>论文</strong>: <a href="https://arxiv.org/abs/2307.14984">https://arxiv.org/abs/2307.14984</a></li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Social network simulation plays a crucial role in addressing various challenges within social science. It offers extensive applications such as state prediction, phenomena explanation, and policy-making support. In this work, we harness the formidable human-like capabilities exhibited by large language models (LLMs) in sensing, reasoning, and behaving, and utilize these qualities to construct the S3 system (Social network Simulation System). Adhering to the widely employed agent-based simulation paradigm, we employ prompt engineering and prompt tuning techniques to ensure that the agent's behavior closely emulates that of a genuine human within the social network. Specifically, we simulate three pivotal aspects: emotion, attitude, and interaction behaviors. By endowing the agent in the system with the ability to perceive the informational environment and emulate human actions, we observe the emergence of population-level phenomena, including the propagation of information, attitudes, and emotions.</div>
+<p><strong>中文摘要：</strong>社交网络模拟在应对社会科学中的各种挑战方面发挥着关键作用，具有状态预测、现象解释和政策制定支持等广泛应用。在本工作中，我们利用大语言模型（LLM）在感知、推理和行为方面展现的强大类人能力，构建了S3系统（Social network Simulation System，社交网络模拟系统）。遵循广泛采用的基于智能体的模拟范式（Agent-based Simulation），我们运用提示工程（Prompt Engineering）和提示微调（Prompt Tuning）技术，确保智能体的行为在社交网络中与真实人类高度相似。具体而言，我们模拟三个关键方面：情绪（Emotion）、态度（Attitude）和交互行为（Interaction Behaviors）。通过赋予智能体感知信息环境和模拟人类行为的能力，我们观察到了群体级别现象的涌现，包括信息、态度和情绪的传播。</p>
+</details>
+<ul>
+  <li><strong>核心</strong>: 专注于社交网络行为模拟，模拟情绪、态度和交互行为三个维度，研究信息传播和舆论形成</li>
+</ul>
+</section>
+
+<!-- ==================== 03 技术架构详解 ==================== -->
+<section class="chapter" id="ch03">
+<h1>03 技术架构详解</h1>
+
+<h2>整体架构</h2>
+<pre><code>                    ┌─────────────────────────────────┐
+                    │        Generative Agent          │
+                    │                                  │
+  感知环境 ──────►  │  ┌──────────────────────────┐    │
+  (Perceive)        │  │    Memory Stream (记忆流)  │    │
+                    │  │  ┌────┐┌────┐┌────┐...   │    │
+                    │  │  │obs1││obs2││obs3│       │    │
+                    │  │  └────┘└────┘└────┘       │    │
+                    │  └──────────┬───────────────┘    │
+                    │             │                     │
+                    │     ┌───────┼───────┐            │
+                    │     ▼       ▼       ▼            │
+                    │  ┌──────┐┌──────┐┌──────┐       │
+                    │  │Retrie││Reflec││ Plan │       │
+                    │  │-val  ││-tion ││-ning │       │
+                    │  └──┬───┘└──┬───┘└──┬───┘       │
+                    │     └───────┼───────┘            │
+                    │             ▼                     │
+                    │        ┌────────┐                │
+                    │        │ Action │                │
+                    │        └────────┘                │
+                    └─────────────┬───────────────────┘
+                                  │
+                                  ▼
+                            执行行动 / 对话</code></pre>
+
+<hr>
+
+<h2>模块一：Memory Stream（记忆流）</h2>
+
+<h3>是什么</h3>
+<p>记忆流是智能体所有经历的<strong>按时间排列的完整记录</strong>。每条记忆是一个自然语言描述的"观察"（observation），包含：</p>
+<pre><code>{
+  "description": "Isabella Rodriguez is setting up the café for the day",
+  "created": "2023-02-13 06:00",
+  "last_accessed": "2023-02-13 08:30",
+  "importance": 5,       // 1-10 重要性评分
+  "embedding": [0.12, -0.34, ...]  // 文本向量
+}</code></pre>
+
+<h3>记忆类型</h3>
+<table>
+  <thead><tr><th>类型</th><th>来源</th><th>示例</th></tr></thead>
+  <tbody>
+    <tr><td>观察 (Observation)</td><td>感知环境</td><td>"John 正在公园散步"</td></tr>
+    <tr><td>对话 (Dialogue)</td><td>与他人交谈</td><td>"Isabella 说她在准备情人节派对"</td></tr>
+    <tr><td>反思 (Reflection)</td><td>反思机制生成</td><td>"Isabella 非常看重社区关系"</td></tr>
+    <tr><td>计划 (Plan)</td><td>规划机制生成</td><td>"下午3点去咖啡店工作"</td></tr>
+  </tbody>
+</table>
+
+<h3>创新点</h3>
+<ul>
+  <li><strong>不做遗忘</strong>：保留所有记忆，通过检索机制解决信息过载</li>
+  <li><strong>统一存储</strong>：观察、对话、反思、计划都存在同一个流中</li>
+  <li><strong>重要性评分</strong>：用 LLM 对每条记忆评分（1-10），影响后续检索</li>
+</ul>
+
+<hr>
+
+<h2>模块二：Retrieval（记忆检索）</h2>
+
+<h3>核心公式</h3>
+<pre><code>score(memory) = α × recency + β × importance + γ × relevance</code></pre>
+
+<p>三个维度：</p>
+
+<h4>1. 时近性 (Recency)</h4>
+<ul>
+  <li>最近被访问的记忆得分更高</li>
+  <li>使用<strong>指数衰减函数</strong>：<code>recency = e^(-λ × hours_since_last_access)</code></li>
+  <li>模拟人类"近因效应"</li>
+</ul>
+
+<h4>2. 重要性 (Importance)</h4>
+<ul>
+  <li>每条记忆创建时由 LLM 打分（1-10）</li>
+  <li>Prompt 示例：
+<pre><code>On the scale of 1 to 10, where 1 is purely mundane
+(e.g., brushing teeth, making bed) and 10 is extremely
+poignant (e.g., a break up, college acceptance),
+rate the likely poignancy of the following piece of memory.
+Memory: [记忆内容]
+Rating: &lt;fill in&gt;</code></pre>
+  </li>
+  <li>日常琐事（刷牙）≈ 1-3，重要事件（争吵、告白）≈ 7-10</li>
+</ul>
+
+<h4>3. 相关性 (Relevance)</h4>
+<ul>
+  <li>当前情境与记忆的<strong>语义相似度</strong></li>
+  <li>使用 embedding 模型计算 cosine similarity</li>
+  <li>确保检索到与当前场景相关的记忆</li>
+</ul>
+
+<h3>检索流程</h3>
+<ol>
+  <li>当智能体需要做决策时，根据当前情境生成 query</li>
+  <li>对 Memory Stream 中的所有记忆计算综合得分</li>
+  <li>取 top-k 条记忆作为 LLM 的上下文</li>
+</ol>
+
+<hr>
+
+<h2>模块三：Reflection（反思）</h2>
+
+<h3>是什么</h3>
+<p>反思是智能体<strong>从底层观察中提炼高层抽象认知</strong>的过程，类似人类的"总结思考"。</p>
+
+<h3>触发条件</h3>
+<ul>
+  <li>当近期记忆的<strong>重要性分数之和</strong>超过阈值时触发</li>
+  <li>大约每模拟24小时触发2-3次</li>
+</ul>
+
+<h3>反思过程（三步）</h3>
+
+<h4>Step 1: 确定反思主题</h4>
+<pre><code>Prompt: Given only the information above, what are 3 most salient
+high-level questions we can answer about the subjects in the statements?
+
+输入: 最近的100条记忆
+输出: 3个高层问题
+例如: "Isabella Rodriguez 与社区的关系如何？"</code></pre>
+
+<h4>Step 2: 收集证据</h4>
+<ul>
+  <li>用反思问题作为 query，从记忆流中检索相关记忆</li>
+  <li>每个问题检索5-10条相关记忆作为证据</li>
+</ul>
+
+<h4>Step 3: 生成反思</h4>
+<pre><code>Prompt: Statements about Isabella Rodriguez:
+1. [记忆1]
+2. [记忆2]
+...
+What 5 high-level insights can you infer from the above statements?
+(example format: insight (because of 1, 5, 3))
+
+输出: "Isabella Rodriguez is dedicated to her community and values
+social connections (because of 1, 3, 7)"</code></pre>
+
+<h3>反思的递归性</h3>
+<ul>
+  <li>反思本身也存入 Memory Stream</li>
+  <li>后续反思可以基于之前的反思进一步抽象</li>
+  <li>形成<strong>多层次的认知体系</strong>：观察 → 一阶反思 → 二阶反思 → ...</li>
+</ul>
+
+<h3>为什么关键</h3>
+<ul>
+  <li>没有反思：智能体只能基于具体事件做反应（"Isabella 今天刷了墙"）</li>
+  <li>有反思后：智能体能形成抽象认知（"Isabella 是一个热心社区事务的人"），指导更高层的决策</li>
+</ul>
+
+<hr>
+
+<h2>模块四：Planning（规划）</h2>
+
+<h3>分层规划结构</h3>
+<pre><code>日计划 (Daily Plan)
+├── "上午在咖啡店工作"
+│   ├── 6:00-7:00  准备开店
+│   ├── 7:00-12:00 招待顾客
+│   └── 12:00-13:00 午餐
+├── "下午处理个人事务"
+│   ├── 14:00-15:00 去画廊看展
+│   └── 15:00-16:00 和 Maria 聊天
+└── "晚上社交"
+    ├── 18:00-19:00 晚餐
+    └── 19:00-21:00 参加情人节派对</code></pre>
+
+<h3>规划过程</h3>
+
+<h4>1. 生成日计划</h4>
+<pre><code>Prompt: [角色背景描述]
+[昨天的总结]
+Today is February 13. Here is Isabella's plan today in broad strokes:
+1) [LLM 补全]</code></pre>
+
+<h4>2. 递归分解</h4>
+<ul>
+  <li>将每个粗粒度计划分解为更具体的时间段</li>
+  <li>分解到 5-15 分钟粒度的行动</li>
+</ul>
+
+<h4>3. 动态调整（React）</h4>
+<ul>
+  <li>当遇到未预期事件（如有人找你聊天）时，智能体决定：
+    <ul>
+      <li><strong>继续原计划</strong> or <strong>中断并响应</strong></li>
+    </ul>
+  </li>
+  <li>判断依据：事件的重要性、与当前任务的关系、社交礼节</li>
+</ul>
+
+<pre><code>Prompt: [角色名] is currently [当前行动].
+[角色名] sees [新事件].
+Should [角色名] react to this? If so, what would the reaction be?</code></pre>
+
+<h3>对话生成</h3>
+<p>当两个智能体相遇并决定交谈时：</p>
+<ol>
+  <li>检索双方关于对方的记忆</li>
+  <li>生成对话内容，同时考虑双方的性格、关系、当前状态</li>
+  <li>对话内容写入双方的记忆流</li>
+</ol>
+
+<hr>
+
+<h2>环境交互层</h2>
+
+<h3>Sandbox 环境</h3>
+<ul>
+  <li><strong>地图</strong>：像素风格的 2D 小镇，分为区域 → 建筑 → 房间 → 物件</li>
+  <li><strong>时间</strong>：离散时间步（每步约1分钟模拟时间）</li>
+  <li><strong>感知范围</strong>：智能体只能感知当前所在区域的事件</li>
+  <li><strong>物件交互</strong>：智能体可以改变物件状态（如"咖啡机: 正在使用"）</li>
+</ul>
+
+<h3>与 LLM 的交互方式</h3>
+<ul>
+  <li>所有决策都通过<strong>自然语言 prompt</strong> 与 LLM 交互</li>
+  <li>环境状态转化为自然语言描述输入给 LLM</li>
+  <li>LLM 的输出通过解析转化为环境中的具体行动</li>
+</ul>
+
+<pre><code>[一次完整的决策循环]
+1. 环境 → 自然语言描述 → 感知
+2. 感知 → 存入记忆流 → 触发检索
+3. 检索到的记忆 + 当前计划 → LLM → 决策
+4. 决策 → 解析 → 环境中执行行动
+5. 回到第1步</code></pre>
+</section>
+
+<!-- ==================== 04 分类体系与发展脉络 ==================== -->
+<section class="chapter" id="ch04">
+<h1>04 分类体系与发展脉络</h1>
+
+<h2>LLM Agent 方向 Taxonomy</h2>
+
+<h3>一级分类：按智能体数量</h3>
+<pre><code>LLM-based Agent
+├── 单智能体 (Single Agent)
+│   ├── 工具调用型：ReAct, Toolformer, GPT-4 Plugins
+│   ├── 代码生成型：Code Interpreter, Open Interpreter
+│   ├── 自主任务型：AutoGPT, BabyAGI
+│   └── 具身交互型：Voyager, DEPS, STEVE-1
+│
+└── 多智能体 (Multi-Agent)
+    ├── 合作型 (Cooperative)
+    │   ├── 任务分工：MetaGPT, ChatDev, AutoGen
+    │   ├── 辩论验证：LLM Debate, MAD, ChatEval
+    │   └── 群体智慧：LLM Society, Corex
+    │
+    ├── 竞争型 (Competitive)
+    │   ├── 博弈对抗：Werewolf Game, Avalon
+    │   └── 红蓝对抗：PAIR, Attack-Defense
+    │
+    └── 社会模拟型 (Social Simulation)  ★
+        ├── 开放世界：Generative Agents (斯坦福小镇)
+        ├── 社交网络：S3, RecAgent
+        ├── 经济模拟：AI Economist
+        └── 政治模拟：Political Arena</code></pre>
+
+<h3>斯坦福小镇的定位</h3>
+<ul>
+  <li>属于<strong>多智能体 → 社会模拟型 → 开放世界模拟</strong></li>
+  <li>核心特色：<strong>无预设目标、自由交互、行为涌现</strong></li>
+  <li>与合作型的区别：不是为完成特定任务，而是模拟自然社会行为</li>
+</ul>
+
+<hr>
+
+<h2>发展时间线</h2>
+
+<h3>前 LLM 时代（背景知识）</h3>
+<table>
+  <thead><tr><th>时间</th><th>里程碑</th><th>意义</th></tr></thead>
+  <tbody>
+    <tr><td>1980s</td><td>BDI (Belief-Desire-Intention) 模型</td><td>经典智能体架构理论</td></tr>
+    <tr><td>1990s</td><td>多智能体系统 (MAS)</td><td>分布式人工智能</td></tr>
+    <tr><td>2000s</td><td>The Sims 系列游戏</td><td>游戏中的行为模拟</td></tr>
+    <tr><td>2016</td><td>社会力模型、ABM</td><td>基于规则的社会模拟</td></tr>
+  </tbody>
+</table>
+
+<h3>LLM Agent 爆发期</h3>
+<table>
+  <thead><tr><th>时间</th><th>事件</th><th>核心贡献</th><th>链接</th></tr></thead>
+  <tbody>
+    <tr><td>2022.10</td><td>ReAct (Yao et al.)</td><td>提出 reasoning + acting 范式</td><td><a href="https://arxiv.org/abs/2210.03629">arxiv</a></td></tr>
+    <tr><td>2022.11</td><td>ChatGPT 发布</td><td>LLM 能力突破，推动 Agent 研究</td><td>-</td></tr>
+    <tr><td>2022.12</td><td>Social Simulacra (Park et al.)</td><td>斯坦福小镇前身，LLM 模拟社区用户</td><td><a href="https://arxiv.org/abs/2208.04024">arxiv</a></td></tr>
+    <tr><td>2023.03</td><td>AutoGPT</td><td>自主任务智能体，引发全民关注</td><td><a href="https://github.com/Significant-Gravitas/AutoGPT">github</a></td></tr>
+    <tr><td>2023.03</td><td>CAMEL</td><td>角色扮演多智能体框架</td><td><a href="https://arxiv.org/abs/2303.17760">arxiv</a></td></tr>
+    <tr><td>2023.04</td><td><strong>Generative Agents</strong> ★</td><td><strong>斯坦福小镇发布，开山之作</strong></td><td><a href="https://arxiv.org/abs/2304.03442">arxiv</a></td></tr>
+    <tr><td>2023.05</td><td>Voyager (NVIDIA)</td><td>Minecraft 中的具身智能体</td><td><a href="https://arxiv.org/abs/2305.16291">arxiv</a></td></tr>
+    <tr><td>2023.07</td><td>MetaGPT</td><td>软件工程多智能体</td><td><a href="https://arxiv.org/abs/2308.00352">arxiv</a></td></tr>
+    <tr><td>2023.07</td><td>ChatDev</td><td>对话驱动的软件开发多智能体</td><td><a href="https://arxiv.org/abs/2307.07924">arxiv</a></td></tr>
+    <tr><td>2023.07</td><td>AgentSims</td><td>开源社会模拟平台</td><td><a href="https://arxiv.org/abs/2308.04026">arxiv</a></td></tr>
+    <tr><td>2023.08</td><td>AgentBench</td><td>智能体评估基准</td><td><a href="https://arxiv.org/abs/2308.03688">arxiv</a></td></tr>
+    <tr><td>2023.08</td><td>Survey: LLM-based Autonomous Agents (Wang et al.)</td><td>首篇全面综述</td><td><a href="https://arxiv.org/abs/2308.11432">arxiv</a></td></tr>
+    <tr><td>2023.09</td><td>Survey: Rise of LLM-based Agents (Xi et al.)</td><td>另一篇权威综述</td><td><a href="https://arxiv.org/abs/2309.07864">arxiv</a></td></tr>
+    <tr><td>2023.09</td><td>AutoGen (Microsoft)</td><td>通用多智能体框架</td><td><a href="https://arxiv.org/abs/2308.08155">arxiv</a></td></tr>
+    <tr><td>2023.10</td><td>Humanoid Agents</td><td>增加需求系统的社会模拟</td><td><a href="https://arxiv.org/abs/2310.05418">arxiv</a></td></tr>
+    <tr><td>2023.10</td><td>MemGPT/Letta</td><td>长期记忆管理方案</td><td><a href="https://arxiv.org/abs/2310.08560">arxiv</a></td></tr>
+    <tr><td>2023.10</td><td>S3 (清华)</td><td>社交网络模拟系统</td><td><a href="https://arxiv.org/abs/2307.14984">arxiv</a></td></tr>
+    <tr><td>2023.10</td><td>SOTOPIA (CMU)</td><td>社交智能评估平台</td><td><a href="https://arxiv.org/abs/2310.11667">arxiv</a></td></tr>
+    <tr><td>2023.11</td><td>WarAgent</td><td>LLM 模拟历史战争决策</td><td><a href="https://arxiv.org/abs/2311.17227">arxiv</a></td></tr>
+    <tr><td>2024.01</td><td>Agent AI Survey</td><td>多模态智能体综述</td><td><a href="https://arxiv.org/abs/2401.03568">arxiv</a></td></tr>
+    <tr><td>2024.02</td><td>Multi-Agent LLM Survey (Guo et al.)</td><td>多智能体方向综述</td><td><a href="https://arxiv.org/abs/2402.01680">arxiv</a></td></tr>
+    <tr><td>2024.02</td><td>AgentScope (阿里)</td><td>大规模多智能体平台</td><td><a href="https://arxiv.org/abs/2402.14034">arxiv</a></td></tr>
+    <tr><td>2024.04</td><td>Game Agents Survey</td><td>游戏智能体综述</td><td><a href="https://arxiv.org/abs/2404.02039">arxiv</a></td></tr>
+    <tr><td>2024.06</td><td>MacNet (Scaling Multi-Agent)</td><td>多智能体协作扩展规律</td><td><a href="https://arxiv.org/abs/2406.07155">arxiv</a></td></tr>
+    <tr><td>2024.11</td><td>Project Sid (Altera)</td><td>1000+ 智能体的 Minecraft 文明模拟</td><td><a href="https://arxiv.org/abs/2411.00114">arxiv</a></td></tr>
+    <tr><td>2024.11</td><td>Generative Agents 1000人版</td><td>Park 团队扩展到1,052人规模</td><td><a href="https://arxiv.org/abs/2411.10109">arxiv</a></td></tr>
+    <tr><td>2024.11</td><td>LaMAS 商业综述</td><td>多智能体商业应用综述</td><td><a href="https://arxiv.org/abs/2411.14033">arxiv</a></td></tr>
+    <tr><td>2025+</td><td>多模态 Agent / 具身社会模拟</td><td>当前前沿方向</td><td>-</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>上下游关系图</h2>
+
+<h3>上游：LLM 基础能力</h3>
+<table>
+  <thead><tr><th>能力</th><th>对斯坦福小镇的作用</th><th>代表工作</th></tr></thead>
+  <tbody>
+    <tr><td>语言理解</td><td>理解环境描述和对话</td><td>GPT-4, Claude</td></tr>
+    <tr><td>推理能力</td><td>做出合理的行为决策</td><td>Chain-of-Thought</td></tr>
+    <tr><td>规划能力</td><td>制定日程和行动计划</td><td>Tree-of-Thought</td></tr>
+    <tr><td>角色扮演</td><td>维持人物设定一致性</td><td>System Prompt</td></tr>
+    <tr><td>长文本处理</td><td>处理大量记忆上下文</td><td>128K+ context</td></tr>
+    <tr><td>Embedding</td><td>记忆的语义检索</td><td>text-embedding-ada-002</td></tr>
+  </tbody>
+</table>
+
+<h3>本体：社会模拟核心技术</h3>
+<table>
+  <thead><tr><th>技术</th><th>描述</th></tr></thead>
+  <tbody>
+    <tr><td>记忆架构</td><td>Memory Stream + Retrieval</td></tr>
+    <tr><td>认知架构</td><td>Reflection + Planning</td></tr>
+    <tr><td>交互协议</td><td>智能体间的对话和感知机制</td></tr>
+    <tr><td>环境引擎</td><td>Sandbox 环境的设计和管理</td></tr>
+  </tbody>
+</table>
+
+<h3>下游：应用场景</h3>
+<table>
+  <thead><tr><th>应用</th><th>描述</th><th>代表案例</th></tr></thead>
+  <tbody>
+    <tr><td>游戏 NPC</td><td>智能、有记忆的游戏角色</td><td>AI Town, Inworld AI</td></tr>
+    <tr><td>社科研究</td><td>模拟社会现象和政策效果</td><td>选举模拟, 疫情传播</td></tr>
+    <tr><td>用户仿真</td><td>模拟用户行为测试产品</td><td>RecAgent, UserSim</td></tr>
+    <tr><td>虚拟社交</td><td>AI 驱动的虚拟社区</td><td>Character.AI</td></tr>
+    <tr><td>教育培训</td><td>模拟社交场景练习</td><td>面试模拟, 冲突调解</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>与相邻方向的对比</h2>
+
+<h3>vs. 传统多智能体系统 (MAS)</h3>
+<table>
+  <thead><tr><th>维度</th><th>传统 MAS</th><th>斯坦福小镇</th></tr></thead>
+  <tbody>
+    <tr><td>决策机制</td><td>规则/效用函数</td><td>LLM 自然语言推理</td></tr>
+    <tr><td>通信方式</td><td>结构化消息</td><td>自然语言对话</td></tr>
+    <tr><td>行为灵活性</td><td>有限（预定义动作）</td><td>开放（自然语言生成）</td></tr>
+    <tr><td>可解释性</td><td>高（逻辑透明）</td><td>中（可查看记忆和推理过程）</td></tr>
+    <tr><td>扩展成本</td><td>低</td><td>高（LLM API 费用）</td></tr>
+    <tr><td>行为真实感</td><td>低</td><td>高</td></tr>
+  </tbody>
+</table>
+
+<h3>vs. 强化学习智能体</h3>
+<table>
+  <thead><tr><th>维度</th><th>RL Agent</th><th>斯坦福小镇</th></tr></thead>
+  <tbody>
+    <tr><td>学习方式</td><td>试错+奖励</td><td>预训练知识+记忆</td></tr>
+    <tr><td>训练成本</td><td>高（需大量交互）</td><td>低（零样本）</td></tr>
+    <tr><td>行为多样性</td><td>受奖励函数限制</td><td>高度多样</td></tr>
+    <tr><td>可控性</td><td>通过奖励设计</td><td>通过人物设定和提示</td></tr>
+    <tr><td>社交能力</td><td>有限</td><td>强（自然语言交流）</td></tr>
+    <tr><td>通用性</td><td>特定环境</td><td>跨环境迁移</td></tr>
+  </tbody>
+</table>
+
+<h3>vs. 基于规则的 NPC 系统</h3>
+<table>
+  <thead><tr><th>维度</th><th>规则NPC</th><th>斯坦福小镇</th></tr></thead>
+  <tbody>
+    <tr><td>行为树</td><td>手动编写</td><td>LLM 自动生成</td></tr>
+    <tr><td>对话系统</td><td>预设脚本</td><td>自由生成</td></tr>
+    <tr><td>记忆</td><td>无/简单状态机</td><td>完整记忆流</td></tr>
+    <tr><td>个性化</td><td>有限参数</td><td>丰富的人物设定</td></tr>
+    <tr><td>开发成本</td><td>中（每个NPC需编写）</td><td>低（描述即可）</td></tr>
+    <tr><td>运行成本</td><td>极低</td><td>高（LLM推理）</td></tr>
+    <tr><td>涌现行为</td><td>无</td><td>有</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ==================== 05 论文清单 ==================== -->
+<section class="chapter" id="ch05">
+<h1>05 论文清单</h1>
+
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract</summary>
+  <div class="abstract-content">按重要性和相关性排序，★ 表示必读。每篇附 arxiv 链接和摘要，方便下钻。</div>
+</details>
+
+<hr>
+
+<h2>第一梯队：核心论文（必读）</h2>
+
+<h3>★1. Generative Agents: Interactive Simulacra of Human Behavior</h3>
+<ul>
+  <li><strong>作者</strong>: Joon Sung Park et al. | <strong>年份</strong>: 2023 | <strong>发表</strong>: UIST 2023 Best Paper</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2304.03442">https://arxiv.org/abs/2304.03442</a></li>
+  <li><strong>核心贡献</strong>: <strong>开山之作</strong>，提出 Memory-Reflection-Planning 架构，25个智能体模拟小镇生活</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Believable proxies of human behavior can empower interactive applications ranging from immersive environments to rehearsal spaces for interpersonal communication to prototyping tools. In this paper, we introduce generative agents--computational software agents that simulate believable human behavior. Generative agents wake up, cook breakfast, and head to work; artists paint, while authors write; they form opinions, notice each other, and initiate conversations; they remember and reflect on days past as they plan the next day. To enable generative agents, we describe an architecture that extends a large language model to store a complete record of the agent's experiences using natural language, synthesize those memories over time into higher-level reflections, and retrieve them dynamically to plan behavior. We instantiate generative agents to populate an interactive sandbox environment inspired by The Sims, where end users can interact with a small town of twenty five agents using natural language. In an evaluation, these generative agents produce believable individual and emergent social behaviors. We demonstrate through ablation that the components of our agent architecture--observation, planning, and reflection--each contribute critically to the believability of agent behavior.</div>
+<p><strong>中文摘要：</strong>可信的人类行为代理能够赋能多种交互式应用，从沉浸式环境到人际沟通排练空间，再到原型设计工具。本文提出了生成式智能体（Generative Agents）——模拟可信人类行为的计算软件智能体。生成式智能体会起床、做早餐、去上班；画家作画、作家写作；它们形成观点、注意到彼此并发起对话；它们回忆和反思过去，并规划未来。为实现生成式智能体，我们描述了一种架构，扩展大语言模型以自然语言存储智能体经历的完整记录，随时间将记忆综合为更高层次的反思（Reflection），并动态检索以规划行为。我们将生成式智能体部署在受《模拟人生》启发的交互式沙盒环境中，终端用户可通过自然语言与25个智能体组成的小镇互动。评估表明，这些智能体产生了可信的个体行为和涌现社会行为。消融实验证明架构各组件——观察（Observation）、规划（Planning）和反思（Reflection）——均对行为可信度具有关键贡献。</p>
+</details>
+
+<hr>
+
+<h3>★2. A Survey on Large Language Model based Autonomous Agents</h3>
+<ul>
+  <li><strong>作者</strong>: Lei Wang et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2308.11432">https://arxiv.org/abs/2308.11432</a></li>
+  <li><strong>核心贡献</strong>: <strong>最全面的 LLM Agent 综述</strong>，提出 Profile-Memory-Planning-Action 统一框架</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Autonomous agents have long been a prominent research focus in both academic and industry communities. Previous research in this field often focuses on training agents with limited knowledge within isolated environments, which diverges significantly from human learning processes. Recently, through the acquisition of vast amounts of web knowledge, large language models (LLMs) have demonstrated remarkable potential in achieving human-level intelligence. This has sparked an upsurge in studies investigating LLM-based autonomous agents. In this paper, we present a comprehensive survey of these studies, delivering a systematic review of the field of LLM-based autonomous agents from a holistic perspective. More specifically, we first discuss the construction of LLM-based autonomous agents, for which we propose a unified framework that encompasses a majority of the previous work. Then, we present a comprehensive overview of the diverse applications of LLM-based autonomous agents in the fields of social science, natural science, and engineering. Finally, we delve into the evaluation strategies commonly used for LLM-based autonomous agents.</div>
+<p><strong>中文摘要：</strong>自主智能体（Autonomous Agents）长期以来一直是学术界和产业界的重要研究焦点。该领域此前的研究通常聚焦于在隔离环境中训练知识有限的智能体，这与人类学习过程存在显著差异。近年来，通过获取海量网络知识，大语言模型（LLM）展现了实现人类级别智能的巨大潜力，由此引发了基于LLM的自主智能体研究热潮。本文对这些研究进行了全面综述，从整体视角对基于LLM的自主智能体领域进行系统性回顾。具体而言，我们首先讨论基于LLM的自主智能体的构建，为此提出了一个涵盖大部分已有工作的统一框架——画像-记忆-规划-行动（Profile-Memory-Planning-Action）。随后，我们全面概述了基于LLM的自主智能体在社会科学、自然科学和工程领域的多样化应用。最后，我们深入探讨了常用的评估策略。</p>
+</details>
+
+<hr>
+
+<h3>★3. The Rise and Potential of Large Language Model Based Agents: A Survey</h3>
+<ul>
+  <li><strong>作者</strong>: Zhiheng Xi et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2309.07864">https://arxiv.org/abs/2309.07864</a></li>
+  <li><strong>核心贡献</strong>: 另一篇权威综述，提出 Brain-Perception-Action 框架，覆盖单智能体、多智能体和人机协作</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">For a long time, humanity has pursued artificial intelligence (AI) equivalent to or surpassing the human level, with AI agents considered a promising vehicle for this pursuit. Due to the versatile capabilities they demonstrate, large language models (LLMs) are regarded as potential sparks for Artificial General Intelligence (AGI), offering hope for building general AI agents. In this paper, we perform a comprehensive survey on LLM-based agents. We start by tracing the concept of agents from its philosophical origins to its development in AI, and explain why LLMs are suitable foundations for agents. Building upon this, we present a general framework for LLM-based agents, comprising three main components: brain, perception, and action. Subsequently, we explore the extensive applications of LLM-based agents in three aspects: single-agent scenarios, multi-agent scenarios, and human-agent cooperation. Following this, we delve into agent societies, exploring the behavior and personality of LLM-based agents, the social phenomena that emerge from an agent society, and the insights they offer for human society.</div>
+<p><strong>中文摘要：</strong>长期以来，人类一直追求等同于或超越人类水平的人工智能（AI），而AI智能体被视为实现这一目标的有前途的载体。由于大语言模型（LLM）展现的多功能能力，它们被视为通用人工智能（AGI）的潜在火花，为构建通用AI智能体提供了希望。本文对基于LLM的智能体进行了全面综述。我们从智能体概念的哲学起源追溯到其在AI中的发展，并解释了为什么LLM适合作为智能体的基础。在此基础上，我们提出了一个基于LLM智能体的通用框架，包含三个主要组件：大脑（Brain）、感知（Perception）和行动（Action）。随后，我们从三个方面探索了基于LLM智能体的广泛应用：单智能体场景、多智能体场景和人机协作。最后，我们深入探讨智能体社会，研究基于LLM智能体的行为和人格、智能体社会中涌现的社会现象，以及它们为人类社会提供的洞察。</p>
+</details>
+
+<hr>
+
+<h3>★4. ReAct: Synergizing Reasoning and Acting in Language Models</h3>
+<ul>
+  <li><strong>作者</strong>: Shunyu Yao et al. | <strong>年份</strong>: 2022</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a></li>
+  <li><strong>核心贡献</strong>: 奠定 LLM Agent 的 reasoning + acting 交替范式</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">While large language models (LLMs) have demonstrated impressive capabilities across tasks in language understanding and interactive decision making, their abilities for reasoning (e.g. chain-of-thought prompting) and acting (e.g. action plan generation) have primarily been studied as separate topics. In this paper, we explore the use of LLMs to generate both reasoning traces and task-specific actions in an interleaved manner, allowing for greater synergy between the two: reasoning traces help the model induce, track, and update action plans as well as handle exceptions, while actions allow it to interface with external sources, such as knowledge bases or environments, to gather additional information. We apply our approach, named ReAct, to a diverse set of language and decision making tasks and demonstrate its effectiveness over state-of-the-art baselines. Concretely, on question answering (HotpotQA) and fact verification (Fever), ReAct overcomes issues of hallucination and error propagation prevalent in chain-of-thought reasoning by interacting with a simple Wikipedia API. On two interactive decision making benchmarks (ALFWorld and WebShop), ReAct outperforms imitation and reinforcement learning methods by an absolute success rate of 34% and 10% respectively.</div>
+<p><strong>中文摘要：</strong>尽管大语言模型（LLM）在语言理解和交互式决策制定等任务上展现了令人印象深刻的能力，但其推理能力（如思维链提示，Chain-of-Thought Prompting）和行动能力（如行动计划生成）此前主要被作为独立课题研究。本文探索使用LLM以交替方式同时生成推理轨迹（Reasoning Traces）和任务特定动作，实现两者的更大协同：推理轨迹帮助模型归纳、追踪和更新行动计划并处理异常，而动作则允许模型与外部资源（如知识库或环境）交互以获取额外信息。我们将该方法命名为ReAct，应用于多种语言和决策任务，并展示了其相对前沿基线的有效性。具体而言，在问答（HotpotQA）和事实验证（Fever）任务上，ReAct通过与简单的Wikipedia API交互，克服了思维链推理中常见的幻觉和错误传播问题。在两个交互式决策基准（ALFWorld和WebShop）上，ReAct分别以34%和10%的绝对成功率优势超越了模仿学习和强化学习方法。</p>
+</details>
+
+<hr>
+
+<h3>★5. Generative Agent Simulations of 1,000 People</h3>
+<ul>
+  <li><strong>作者</strong>: Joon Sung Park et al. | <strong>年份</strong>: 2024</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2411.10109">https://arxiv.org/abs/2411.10109</a></li>
+  <li><strong>核心贡献</strong>: 小镇扩展到1,052人，验证大规模模拟可信度</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">The promise of human behavioral simulation--general-purpose computational agents that replicate human behavior across domains--could enable broad applications in policymaking and social science. We present a novel agent architecture that simulates the attitudes and behaviors of 1,052 real individuals--applying large language models to qualitative interviews about their lives, then measuring how well these agents replicate the attitudes and behaviors of the individuals that they represent. The generative agents replicate participants' responses on the General Social Survey 85% as accurately as participants replicate their own answers two weeks later, and perform comparably in predicting personality traits and outcomes in experimental replications. Our architecture reduces accuracy biases across racial and ideological groups compared to agents given demographic descriptions.</div>
+<p><strong>中文摘要：</strong>人类行为模拟的愿景——跨领域复制人类行为的通用计算智能体——可在政策制定和社会科学中实现广泛应用。我们提出了一种新型智能体架构，模拟1,052名真实个体的态度和行为——将大语言模型应用于关于其生活的定性访谈，然后衡量智能体复现其所代表个体态度和行为的准确程度。生成式智能体在综合社会调查（General Social Survey）上复现参与者回答的准确率达85%，与参与者两周后复现自己回答的准确率相当，并在人格特质预测和实验复制方面表现相当。与仅给定人口统计描述的智能体相比，我们的架构降低了跨种族和意识形态群体的准确性偏差。</p>
+</details>
+
+<hr>
+
+<h2>第二梯队：重要相关工作（建议精读）</h2>
+
+<h3>6. CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society</h3>
+<ul>
+  <li><strong>作者</strong>: Guohao Li et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2303.17760">https://arxiv.org/abs/2303.17760</a></li>
+  <li><strong>核心贡献</strong>: 角色扮演多智能体对话框架，inception prompting</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">The rapid advancement of chat-based language models has led to remarkable progress in complex task-solving. However, their success heavily relies on human input to guide the conversation. This paper explores the potential of building scalable techniques to facilitate autonomous cooperation among communicative agents. To address the challenges of achieving autonomous cooperation, we propose a novel communicative agent framework named role-playing. Our approach involves using inception prompting to guide chat agents toward task completion while maintaining consistency with human intentions. We showcase how role-playing can be used to generate conversational data for studying the behaviors and capabilities of a society of agents, providing a valuable resource for investigating conversational language models.</div>
+<p><strong>中文摘要：</strong>基于对话的语言模型的快速发展在复杂任务求解方面取得了显著进展。然而，其成功严重依赖人类输入来引导对话。本文探索了构建可扩展技术以促进通信智能体之间自主合作的潜力。为应对实现自主合作的挑战，我们提出了一种名为角色扮演（Role-playing）的新型通信智能体框架。我们的方法使用起始提示（Inception Prompting）引导对话智能体完成任务，同时保持与人类意图的一致性。我们展示了角色扮演如何用于生成对话数据以研究智能体社会的行为和能力，为研究对话语言模型提供了宝贵资源。</p>
+</details>
+
+<hr>
+
+<h3>7. MetaGPT: Meta Programming for Multi-Agent Collaboration</h3>
+<ul>
+  <li><strong>作者</strong>: Sirui Hong et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2308.00352">https://arxiv.org/abs/2308.00352</a></li>
+  <li><strong>核心贡献</strong>: SOP 驱动的软件工程多智能体</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Remarkable progress has been made on automated problem solving through societies of agents based on large language models (LLMs). Solutions to more complex tasks, however, are complicated through logic inconsistencies due to cascading hallucinations caused by naively chaining LLMs. Here we introduce MetaGPT, an innovative meta-programming framework incorporating efficient human workflows into LLM-based multi-agent collaborations. MetaGPT encodes Standardized Operating Procedures (SOPs) into prompt sequences for more streamlined workflows, thus allowing agents with human-like domain expertise to verify intermediate results and reduce errors. MetaGPT utilizes an assembly line paradigm to assign diverse roles to various agents, efficiently breaking down complex tasks into subtasks involving many agents working together.</div>
+<p><strong>中文摘要：</strong>基于大语言模型（LLM）的智能体社会在自动化问题求解方面取得了显著进展。然而，更复杂任务的解决因朴素链接LLM导致的级联幻觉（Cascading Hallucinations）引起的逻辑不一致而变得困难。我们提出MetaGPT，一个创新的元编程框架，将高效的人类工作流融入基于LLM的多智能体协作。MetaGPT将标准化操作流程（SOPs）编码为提示序列以实现更精简的工作流，允许具有类人领域专业知识的智能体验证中间结果并减少错误。MetaGPT采用流水线范式为各智能体分配不同角色，高效地将复杂任务分解为多智能体协作的子任务。</p>
+</details>
+
+<hr>
+
+<h3>8. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</h3>
+<ul>
+  <li><strong>作者</strong>: Qingyun Wu et al. (Microsoft) | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2308.08155">https://arxiv.org/abs/2308.08155</a></li>
+  <li><strong>核心贡献</strong>: 微软通用多智能体框架</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">AutoGen is an open-source framework that allows developers to build LLM applications via multiple agents that can converse with each other to accomplish tasks. AutoGen agents are customizable, conversable, and can operate in various modes that employ combinations of LLMs, human inputs, and tools. Using AutoGen, developers can also flexibly define agent interaction behaviors. Both natural language and computer code can be used to program flexible conversation patterns for different applications. AutoGen serves as a generic infrastructure to build diverse applications of various complexities and LLM capacities.</div>
+<p><strong>中文摘要：</strong>AutoGen是一个开源框架，允许开发者通过多个可相互对话的智能体构建LLM应用以完成任务。AutoGen智能体可定制、可对话，并能在多种模式下运行，支持LLM、人类输入和工具的组合使用。开发者还可灵活定义智能体交互行为。自然语言和计算机代码均可用于编程不同应用的灵活对话模式。AutoGen作为通用基础设施，可构建各种复杂度和LLM能力的多样化应用。</p>
+</details>
+
+<hr>
+
+<h3>9. Voyager: An Open-Ended Embodied Agent with LLMs</h3>
+<ul>
+  <li><strong>作者</strong>: Guanzhi Wang et al. (NVIDIA) | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2305.16291">https://arxiv.org/abs/2305.16291</a></li>
+  <li><strong>核心贡献</strong>: Minecraft 具身智能体，持续学习</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">We introduce Voyager, the first LLM-powered embodied lifelong learning agent in Minecraft that continuously explores the world, acquires diverse skills, and makes novel discoveries without human intervention. Voyager consists of three key components: 1) an automatic curriculum that maximizes exploration, 2) an ever-growing skill library of executable code for storing and retrieving complex behaviors, and 3) a new iterative prompting mechanism that incorporates environment feedback, execution errors, and self-verification for program improvement. Empirically, Voyager shows strong in-context lifelong learning capability and exhibits exceptional proficiency in playing Minecraft. It obtains 3.3x more unique items, travels 2.3x longer distances, and unlocks key tech tree milestones up to 15.3x faster than prior SOTA.</div>
+<p><strong>中文摘要：</strong>我们提出Voyager，首个在Minecraft中由LLM驱动的具身终身学习智能体，能持续探索世界、习得多样技能并做出新发现，无需人类干预。Voyager由三个关键组件构成：1) 最大化探索的自动课程体系（Automatic Curriculum），2) 不断增长的技能库，以可执行代码形式存储和检索复杂行为，3) 融合环境反馈、执行错误和自我验证的新型迭代提示机制。实验表明，Voyager展现出强大的上下文终身学习能力和卓越的Minecraft游戏能力：获取独特物品为前SOTA的3.3倍，旅行距离2.3倍，解锁关键科技树里程碑速度最快达15.3倍。</p>
+</details>
+
+<hr>
+
+<h3>10. AgentBench: Evaluating LLMs as Agents</h3>
+<ul>
+  <li><strong>作者</strong>: Xiao Liu et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2308.03688">https://arxiv.org/abs/2308.03688</a></li>
+  <li><strong>核心贡献</strong>: 智能体能力评估基准，8个不同环境</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">There is an urgent need to quantitatively evaluate LLMs as agents on challenging tasks in interactive environments. We present AgentBench, a multi-dimensional benchmark that consists of 8 distinct environments to assess LLM-as-Agent's reasoning and decision-making abilities. Our extensive test over API-based and open-sourced (OSS) LLMs shows that, while top commercial LLMs present a strong ability of acting as agents in complex environments, there is a significant disparity in performance between them and many OSS competitors. We identify the typical reasons of failures in environments and LLMs, showing that poor long-term reasoning, decision-making, and instruction following abilities are the main obstacles for developing usable LLM agents.</div>
+<p><strong>中文摘要：</strong>迫切需要在交互式环境中对LLM作为智能体在具有挑战性的任务上进行定量评估。我们提出AgentBench，一个由8个不同环境组成的多维度基准测试，用于评估LLM作为智能体的推理和决策能力。我们对基于API和开源（OSS）LLM的广泛测试表明，尽管顶级商业LLM在复杂环境中表现出强大的智能体行为能力，但它们与许多开源竞争者之间存在显著的性能差距。我们识别了环境和LLM中的典型失败原因，表明长期推理能力不足、决策能力薄弱和指令遵循能力差是开发可用LLM智能体的主要障碍。</p>
+</details>
+
+<hr>
+
+<h3>11. MemGPT: Towards LLMs as Operating Systems</h3>
+<ul>
+  <li><strong>作者</strong>: Charles Packer et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2310.08560">https://arxiv.org/abs/2310.08560</a></li>
+  <li><strong>核心贡献</strong>: 虚拟内存管理解决上下文限制</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Large language models (LLMs) have revolutionized AI, but are constrained by limited context windows, hindering their utility in tasks like extended conversations and document analysis. To enable using context beyond limited context windows, we propose virtual context management, a technique drawing inspiration from hierarchical memory systems in traditional operating systems that provide the appearance of large memory resources through data movement between fast and slow memory. Using this technique, we introduce MemGPT (Memory-GPT), a system that intelligently manages different memory tiers in order to effectively provide extended context within the LLM's limited context window, and utilizes interrupts to manage control flow between itself and the user. We evaluate our OS-inspired design in two domains: document analysis, where MemGPT is able to analyze large documents that far exceed the underlying LLM's context window, and multi-session chat, where MemGPT can create conversational agents that remember, reflect, and evolve dynamically through long-term interactions with their users.</div>
+<p><strong>中文摘要：</strong>大语言模型（LLM）革新了AI领域，但受限于有限的上下文窗口（Context Window），阻碍了其在长对话和文档分析等任务中的实用性。为实现超越有限上下文窗口的上下文使用，我们提出虚拟上下文管理（Virtual Context Management），该技术借鉴传统操作系统中分层内存系统的思想，通过快慢内存之间的数据移动提供大内存资源的外观。基于此技术，我们推出MemGPT（Memory-GPT），一个智能管理不同内存层级的系统，在LLM有限的上下文窗口内有效提供扩展上下文，并利用中断（Interrupts）管理自身与用户之间的控制流。我们在两个领域评估了这一受操作系统启发的设计：文档分析——MemGPT能够分析远超底层LLM上下文窗口的大型文档；多轮对话——MemGPT能创建通过与用户长期交互而记忆、反思和动态演化的对话智能体。</p>
+</details>
+
+<hr>
+
+<h3>12. Humanoid Agents: Platform for Simulating Human-like Generative Agents</h3>
+<ul>
+  <li><strong>作者</strong>: Zhilin Wang et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2310.05418">https://arxiv.org/abs/2310.05418</a></li>
+  <li><strong>核心贡献</strong>: 在小镇基础上增加生理需求（饥饿、能量）、情绪和关系亲密度</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">We propose a system that enhances generative agents to function more like humans by incorporating three System 1 processing elements: basic needs (e.g. hunger, health and energy), emotion, and closeness in relationships. These dynamic components enable agents to customize their daily routines and interactions based on their evolving states. The platform is extensible to diverse scenarios and additional human behavior factors, featuring a Unity WebGL visualization interface and an interactive dashboard for monitoring agent conditions over time.</div>
+<p><strong>中文摘要：</strong>我们提出一个系统，通过融入三种系统1（System 1）加工元素来增强生成式智能体使其更像人类：基本需求（如饥饿、健康和能量）、情绪和关系亲密度。这些动态组件使智能体能够根据不断变化的状态自定义日常作息和交互。该平台可扩展至多样化场景和额外的人类行为因素，具有Unity WebGL可视化界面和监控智能体状态随时间变化的交互式仪表盘。</p>
+</details>
+
+<hr>
+
+<h3>13. AgentSims: An Open-Source Sandbox for LLM Evaluation</h3>
+<ul>
+  <li><strong>作者</strong>: Jiaju Lin et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2308.04026">https://arxiv.org/abs/2308.04026</a></li>
+  <li><strong>核心贡献</strong>: 开源社会模拟评估平台</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">With ChatGPT-like large language models (LLM) prevailing in the community, how to evaluate the ability of LLMs is an open question. Existing evaluation methods suffer from following shortcomings: (1) constrained evaluation abilities, (2) vulnerable benchmarks, (3) unobjective metrics. We suggest that task-based evaluation, where LLM agents complete tasks in a simulated environment, is a one-for-all solution to solve above problems. We present AgentSims, an easy-to-use infrastructure for researchers from all disciplines to test the specific capacities they are interested in.</div>
+<p><strong>中文摘要：</strong>随着类ChatGPT的大语言模型（LLM）在学术界普及，如何评估LLM的能力是一个开放性问题。现有评估方法存在以下不足：(1) 评估能力受限，(2) 基准测试脆弱，(3) 指标不够客观。我们认为基于任务的评估——让LLM智能体在模拟环境中完成任务——是解决上述问题的通用方案。我们提出AgentSims，一个易用的基础设施，支持各学科研究者测试其关注的特定能力。</p>
+</details>
+
+<hr>
+
+<h2>第三梯队：扩展阅读</h2>
+
+<h3>14. Social Simulacra: Creating Populated Prototypes for Social Computing Systems</h3>
+<ul>
+  <li><strong>作者</strong>: Joon Sung Park et al. | <strong>年份</strong>: 2022</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2208.04024">https://arxiv.org/abs/2208.04024</a></li>
+  <li><strong>核心贡献</strong>: 小镇前序工作，模拟线上社区</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Social computing prototypes probe the social behaviors that may arise in an envisioned system design. We introduce social simulacra, a prototyping technique that generates a breadth of realistic social interactions that may emerge when a social computing system is populated. Social simulacra take as input the designer's description of a community's design -- goal, rules, and member personas -- and produce as output an instance of that design with simulated behavior, including posts, replies, and anti-social behaviors. In evaluations, we show that participants are often unable to distinguish social simulacra from actual community behavior.</div>
+<p><strong>中文摘要：</strong>社会计算原型用于探索预想系统设计中可能出现的社会行为。我们提出社会拟像（Social Simulacra），一种原型技术，能够生成社会计算系统被填充后可能涌现的广泛真实社交互动。社会拟像以设计者对社区设计的描述作为输入——包括目标、规则和成员画像——并输出包含模拟行为（帖子、回复和反社会行为）的设计实例。评估表明，参与者通常无法区分社会拟像与真实社区行为。</p>
+</details>
+
+<hr>
+
+<h3>15. Communicative Agents for Software Development (ChatDev)</h3>
+<ul>
+  <li><strong>作者</strong>: Chen Qian et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2307.07924">https://arxiv.org/abs/2307.07924</a></li>
+  <li><strong>核心贡献</strong>: 对话驱动的软件开发多智能体</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Software development is a complex task that necessitates cooperation among multiple members with diverse skills. We introduce ChatDev, a chat-powered software development framework in which specialized agents driven by large language models (LLMs) are guided in what to communicate (via chat chain) and how to communicate (via communicative dehallucination). These agents actively contribute to the design, coding, and testing phases through unified language-based communication, with solutions derived from their multi-turn dialogues. This paradigm demonstrates how linguistic communication facilitates multi-agent collaboration, establishing language as a unifying bridge for autonomous task-solving among LLM agents.</div>
+<p><strong>中文摘要：</strong>软件开发是一项需要具备不同技能的多成员协作的复杂任务。我们提出ChatDev，一个由对话驱动的软件开发框架，其中由大语言模型驱动的专业化智能体通过对话链（Chat Chain）获得沟通内容的引导，通过通信去幻觉（Communicative Dehallucination）获得沟通方式的引导。这些智能体通过统一的基于语言的通信积极参与设计、编码和测试阶段，解决方案源自其多轮对话。这一范式展示了语言交流如何促进多智能体协作，确立了语言作为LLM智能体之间自主任务求解的统一桥梁。</p>
+</details>
+
+<hr>
+
+<h3>16. War and Peace (WarAgent): LLM-based Multi-Agent Simulation of World Wars</h3>
+<ul>
+  <li><strong>作者</strong>: Wenyue Hua et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2311.17227">https://arxiv.org/abs/2311.17227</a></li>
+  <li><strong>核心贡献</strong>: LLM 模拟历史战争决策</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Can we avoid wars at the crossroads of history? We propose WarAgent, an LLM-powered multi-agent AI system, to simulate the participating countries, their decisions, and the consequences, in historical international conflicts, including the World War I (WWI), the World War II (WWII), and the Warring States Period (WSP) in Ancient China. By evaluating the simulation effectiveness, we examine the advancements and limitations of cutting-edge AI systems' abilities in studying complex collective human behaviors such as international conflicts under diverse settings. In these simulations, the emergent interactions among agents also offer a novel perspective for examining the triggers and conditions that lead to war.</div>
+<p><strong>中文摘要：</strong>我们能否在历史的十字路口避免战争？我们提出WarAgent，一个由LLM驱动的多智能体AI系统，用于模拟历史国际冲突中的参战国家、决策及后果，包括第一次世界大战（WWI）、第二次世界大战（WWII）和中国古代战国时期（Warring States Period）。通过评估模拟效果，我们审视了前沿AI系统在不同设定下研究复杂集体人类行为（如国际冲突）的能力进展和局限。在这些模拟中，智能体之间的涌现交互还为考察导致战争的触发因素和条件提供了新颖视角。</p>
+</details>
+
+<hr>
+
+<h3>17. S3: Social-network Simulation System with LLM</h3>
+<ul>
+  <li><strong>作者</strong>: Chen Gao et al. (清华) | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2307.14984">https://arxiv.org/abs/2307.14984</a></li>
+  <li><strong>核心贡献</strong>: 清华社交网络模拟</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Social network simulation plays a crucial role in addressing various challenges within social science. In this work, we harness the formidable human-like capabilities exhibited by large language models (LLMs) in sensing, reasoning, and behaving, and utilize these qualities to construct the S3 system (Social network Simulation System). Specifically, we simulate three pivotal aspects: emotion, attitude, and interaction behaviors. By endowing the agent in the system with the ability to perceive the informational environment and emulate human actions, we observe the emergence of population-level phenomena, including the propagation of information, attitudes, and emotions.</div>
+<p><strong>中文摘要：</strong>社交网络模拟在应对社会科学中的各种挑战方面发挥着关键作用。在本工作中，我们利用大语言模型（LLM）在感知、推理和行为方面展现的强大类人能力，构建了S3系统（Social network Simulation System，社交网络模拟系统）。具体而言，我们模拟三个关键方面：情绪、态度和交互行为。通过赋予智能体感知信息环境和模拟人类行为的能力，我们观察到了群体级别现象的涌现，包括信息、态度和情绪的传播。</p>
+</details>
+
+<hr>
+
+<h3>18. Avalon's Game of Thoughts: Battle Against Deception through Recursive Contemplation</h3>
+<ul>
+  <li><strong>作者</strong>: Shenzhi Wang et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2310.01320">https://arxiv.org/abs/2310.01320</a></li>
+  <li><strong>核心贡献</strong>: 阿瓦隆博弈智能体，递归思考框架 ReCon</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">A prevalent assumption is that the information processed by LLMs is consistently honest, neglecting the pervasive deceptive or misleading information in human society and AI-generated content. This study utilizes the intricate Avalon game as a testbed to explore LLMs' potential in deceptive environments. Inspired by the efficacy of humans' recursive thinking and perspective-taking in the Avalon game, we introduce a novel framework, Recursive Contemplation (ReCon), to enhance LLMs' ability to identify and counteract deceptive information. ReCon combines formulation and refinement contemplation processes. Additionally, we incorporate first-order and second-order perspective transitions into these processes respectively. Extensive experiment results from the Avalon game indicate ReCon's efficacy in aiding LLMs to discern and maneuver around deceptive information without extra fine-tuning and data.</div>
+<p><strong>中文摘要：</strong>一个普遍假设是LLM处理的信息始终是诚实的，但这忽视了人类社会和AI生成内容中普遍存在的欺骗性或误导性信息。本研究利用复杂的阿瓦隆（Avalon）游戏作为测试平台，探索LLM在欺骗环境中的潜力。受人类在阿瓦隆游戏中递归思维和视角转换的有效性启发，我们提出了一种新型框架——递归沉思（Recursive Contemplation, ReCon），以增强LLM识别和对抗欺骗信息的能力。ReCon结合了构建和精炼两个沉思过程，并分别在其中融入一阶和二阶视角转换。来自阿瓦隆游戏的大量实验结果表明，ReCon在无需额外微调和数据的情况下，有效帮助LLM辨别和应对欺骗信息。</p>
+</details>
+
+<hr>
+
+<h3>19. SOTOPIA: Interactive Evaluation for Social Intelligence</h3>
+<ul>
+  <li><strong>作者</strong>: Xuhui Zhou et al. | <strong>年份</strong>: 2024 | <strong>发表</strong>: ICLR 2024</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2310.11667">https://arxiv.org/abs/2310.11667</a></li>
+  <li><strong>核心贡献</strong>: 社交智能评估框架</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Humans are social beings; we pursue social goals in our daily interactions, which is a crucial aspect of social intelligence. Yet, AI systems' abilities in this realm remain elusive. We present SOTOPIA, an open-ended environment to simulate complex social interactions between artificial agents and evaluate their social intelligence. In our environment, agents role-play and interact under a wide variety of scenarios; they coordinate, collaborate, exchange, and compete with each other to achieve complex social goals. We simulate the role-play interaction between LLM-based agents and humans within this task space and evaluate their performance with a holistic evaluation framework called SOTOPIA-Eval. We find that GPT-4 achieves a significantly lower goal completion rate than humans and struggles to exhibit social commonsense reasoning and strategic communication skills.</div>
+<p><strong>中文摘要：</strong>人类是社会性存在；我们在日常交互中追求社会目标，这是社会智能（Social Intelligence）的关键方面。然而，AI系统在此领域的能力仍然难以捉摸。我们提出SOTOPIA，一个开放式环境，用于模拟人工智能体之间的复杂社交互动并评估其社会智能。在该环境中，智能体在各种场景下进行角色扮演和交互；它们相互协调、协作、交换和竞争，以实现复杂的社会目标。我们在此任务空间中模拟了基于LLM的智能体与人类的角色扮演交互，并使用名为SOTOPIA-Eval的整体评估框架评价其表现。研究发现GPT-4的目标完成率显著低于人类，且在展现社会常识推理和策略性沟通技能方面存在困难。</p>
+</details>
+
+<hr>
+
+<h3>20. RecAgent: A Novel Simulation Paradigm for Recommender Systems</h3>
+<ul>
+  <li><strong>作者</strong>: Lei Wang et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2306.02552">https://arxiv.org/abs/2306.02552</a></li>
+  <li><strong>核心贡献</strong>: 用智能体模拟推荐系统用户行为</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Large language models (LLM) have shown great potential to achieve human-like intelligence, which provides new opportunities to overcome the shortcomings of simulation-based studies and thus highlight their advantages. We propose an LLM-based agent framework and design a sandbox environment to simulate real user behaviors. Based on extensive experiments, we find that the simulated behaviors of our method are very close to the ones of real humans. Concerning potential applications, we simulate and study two social phenomena including (1) information cocoons and (2) user conformity behaviors. This research provides novel simulation paradigms for human-centered applications.</div>
+<p><strong>中文摘要：</strong>大语言模型（LLM）展现了实现类人智能的巨大潜力，为克服基于模拟研究的不足并突出其优势提供了新机遇。我们提出了一个基于LLM的智能体框架，并设计了沙盒环境来模拟真实用户行为。基于大量实验，我们发现该方法的模拟行为与真实人类的行为非常接近。在潜在应用方面，我们模拟和研究了两种社会现象：(1) 信息茧房（Information Cocoons）和 (2) 用户从众行为（User Conformity Behaviors）。本研究为以人为中心的应用提供了新型模拟范式。</p>
+</details>
+
+<hr>
+
+<h3>21. AgentScope: A Flexible yet Robust Multi-Agent Platform</h3>
+<ul>
+  <li><strong>作者</strong>: Dawei Gao et al. (阿里巴巴) | <strong>年份</strong>: 2024</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2402.14034">https://arxiv.org/abs/2402.14034</a></li>
+  <li><strong>核心贡献</strong>: 阿里开源的大规模多智能体平台</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">With the rapid advancement of Large Language Models (LLMs), significant progress has been made in multi-agent applications. However, the complexities in coordinating agents' cooperation and LLMs' erratic performance pose notable challenges. We propose AgentScope, a developer-centric multi-agent platform with message exchange as its core communication mechanism. The abundant syntactic tools, built-in agents and service functions, user-friendly interfaces, zero-code programming workstation, and automatic prompt tuning mechanism significantly lower the barriers to both development and deployment. Additionally, we design an actor-based distribution framework, enabling easy conversion between local and distributed deployments and automatic parallel optimization without extra effort.</div>
+<p><strong>中文摘要：</strong>随着大语言模型（LLM）的快速发展，多智能体应用取得了显著进展。然而，协调智能体合作的复杂性和LLM不稳定的表现带来了重大挑战。我们提出AgentScope，一个以开发者为中心的多智能体平台，以消息交换作为核心通信机制。丰富的语法工具、内置智能体和服务函数、友好的用户界面、零代码编程工作站和自动提示调优机制显著降低了开发和部署的门槛。此外，我们设计了基于Actor模型的分布式框架，实现本地和分布式部署之间的轻松切换及无额外开销的自动并行优化。</p>
+</details>
+
+<hr>
+
+<h3>22. Project Sid: Many-agent simulations toward AI civilization</h3>
+<ul>
+  <li><strong>作者</strong>: Altera.AI | <strong>年份</strong>: 2024</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2411.00114">https://arxiv.org/abs/2411.00114</a></li>
+  <li><strong>核心贡献</strong>: 1000+智能体的 Minecraft 文明</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">AI agents have been evaluated in isolation or within small groups, where interactions remain limited in scope and complexity. Large-scale simulations involving many autonomous agents -- reflecting the full spectrum of civilizational processes -- have yet to be explored. Here, we demonstrate how 10 - 1000+ AI agents behave and progress within agent societies. We first introduce the PIANO (Parallel Information Aggregation via Neural Orchestration) architecture, which enables agents to interact with humans and other agents in real-time while maintaining coherence across multiple output streams. These simulations, set within a Minecraft environment, reveal that agents are capable of meaningful progress -- autonomously developing specialized roles, adhering to and changing collective rules, and engaging in cultural and religious transmission.</div>
+<p><strong>中文摘要：</strong>AI智能体此前仅在孤立环境或小群体中被评估，交互的范围和复杂度受限。涉及众多自主智能体的大规模模拟——反映文明进程的完整光谱——尚未被探索。在此，我们展示了10至1000+个AI智能体如何在智能体社会中表现和进步。我们首先提出PIANO架构（Parallel Information Aggregation via Neural Orchestration，通过神经编排的并行信息聚合），使智能体能够与人类和其他智能体实时交互，同时在多个输出流之间保持一致性。这些在Minecraft环境中进行的模拟表明，智能体能够实现有意义的进步——自主发展专业化角色、遵守和改变集体规则、并参与文化和宗教传播。</p>
+</details>
+
+<hr>
+
+<h3>23. Reflexion: Language Agents with Verbal Reinforcement Learning</h3>
+<ul>
+  <li><strong>作者</strong>: Noah Shinn et al. | <strong>年份</strong>: 2023</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2303.11366">https://arxiv.org/abs/2303.11366</a></li>
+  <li><strong>核心贡献</strong>: 语言反馈驱动的智能体自我改进</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Large language models (LLMs) have been increasingly used to interact with external environments as goal-driven agents. However, it remains challenging for these language agents to quickly and efficiently learn from trial-and-error. We propose Reflexion, a novel framework to reinforce language agents not by updating weights, but instead through linguistic feedback. Concretely, Reflexion agents verbally reflect on task feedback signals, then maintain their own reflective text in an episodic memory buffer to induce better decision-making in subsequent trials. For example, Reflexion achieves a 91% pass@1 accuracy on the HumanEval coding benchmark, surpassing the previous state-of-the-art GPT-4 that achieves 80%.</div>
+<p><strong>中文摘要：</strong>大语言模型（LLM）越来越多地被用作目标驱动的智能体与外部环境交互。然而，这些语言智能体从试错中快速高效学习仍然具有挑战性。我们提出Reflexion，一种新型框架，不通过更新权重而是通过语言反馈来强化语言智能体。具体而言，Reflexion智能体对任务反馈信号进行语言化反思，然后在情景记忆缓冲区（Episodic Memory Buffer）中维护自己的反思文本，以在后续试验中引导更好的决策。例如，Reflexion在HumanEval编码基准上达到91%的pass@1准确率，超越了此前最先进的GPT-4所达到的80%。</p>
+</details>
+
+<hr>
+
+<h3>24. LLM-based Multi-Agent Systems: Techniques and Business Perspectives</h3>
+<ul>
+  <li><strong>作者</strong>: Yingxuan Yang et al. | <strong>年份</strong>: 2024</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2411.14033">https://arxiv.org/abs/2411.14033</a></li>
+  <li><strong>核心贡献</strong>: 多智能体商业应用综述</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">In the era of (multi-modal) large language models, most operational processes can be reformulated and reproduced using LLM agents. As tools for calling become autonomous agents, the full intelligent system turns out to be a LLM-based Multi-Agent System (LaMAS). Compared to previous single-LLM-agent systems, LaMAS has the advantages of i) dynamic task decomposition and organic specialization, ii) higher flexibility for system changing, iii) proprietary data preserving for each participating entity, and iv) feasibility of monetization. This paper discusses the technical and business landscapes of LaMAS, covering key AI technical aspects including system architectures, collaboration protocols, agent training methods, and business aspects including data privacy-preserving and monetization.</div>
+<p><strong>中文摘要：</strong>在（多模态）大语言模型时代，大多数操作流程可以使用LLM智能体重新表述和复现。当工具调用发展为自主智能体时，完整的智能系统就成为基于LLM的多智能体系统（LaMAS）。与此前的单LLM智能体系统相比，LaMAS具有以下优势：i) 动态任务分解和有机专业化，ii) 系统变更的更高灵活性，iii) 各参与实体的专有数据保护，iv) 商业化的可行性。本文讨论了LaMAS的技术和商业前景，涵盖关键AI技术方面（系统架构、协作协议、智能体训练方法）和商业方面（数据隐私保护和商业化）。</p>
+</details>
+
+<hr>
+
+<h3>25. Scaling Large-Language-Model-based Multi-Agent Collaboration</h3>
+<ul>
+  <li><strong>作者</strong>: Zilong Wang et al. | <strong>年份</strong>: 2024</li>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2406.07155">https://arxiv.org/abs/2406.07155</a></li>
+  <li><strong>核心贡献</strong>: 大规模多智能体扩展研究，发现协作涌现规律</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Recent breakthroughs in large language model-driven autonomous agents have revealed that multi-agent collaboration often surpasses each individual through collective reasoning. Inspired by the neural scaling law, this study explores whether the continuous addition of collaborative agents can yield similar benefits. We utilize directed acyclic graphs to organize agents into a multi-agent collaboration network (MacNet), upon which their interactive reasoning is topologically orchestrated for autonomous task solving. Extensive evaluations reveal that it effectively supports collaboration among over a thousand agents, with irregular topologies outperforming regular ones. We also identify a collaborative scaling law--the overall performance follows a logistic growth pattern as agents scale, with collaborative emergence occurring earlier than traditional neural emergence.</div>
+<p><strong>中文摘要：</strong>大语言模型驱动的自主智能体的最新突破表明，多智能体协作通常通过集体推理超越个体表现。受神经缩放定律（Neural Scaling Law）启发，本研究探索持续增加协作智能体是否能产生类似的收益。我们利用有向无环图（DAG）将智能体组织成多智能体协作网络（MacNet），在此基础上以拓扑方式编排其交互推理以实现自主任务求解。广泛的评估表明，该方法有效支持超过一千个智能体的协作，且不规则拓扑优于规则拓扑。我们还发现了协作缩放定律（Collaborative Scaling Law）——随着智能体数量增加，整体性能遵循逻辑增长模式，且协作涌现（Collaborative Emergence）比传统神经涌现出现得更早。</p>
+</details>
+
+<hr>
+
+<h2>综述论文（快速建立全景）</h2>
+
+<h3>A. A Survey on LLM-based Autonomous Agents (Wang et al.)</h3>
+<ul>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2308.11432">https://arxiv.org/abs/2308.11432</a></li>
+  <li><strong>关注点</strong>: 单智能体全面综述 | <strong>推荐度</strong>: ★★★★★</li>
+</ul>
+
+<h3>B. The Rise and Potential of LLM-based Agents (Xi et al.)</h3>
+<ul>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2309.07864">https://arxiv.org/abs/2309.07864</a></li>
+  <li><strong>关注点</strong>: 单+多智能体综述 | <strong>推荐度</strong>: ★★★★★</li>
+</ul>
+
+<h3>C. Large Language Model based Multi-Agents: A Survey of Progress and Challenges (Guo et al.)</h3>
+<ul>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2402.01680">https://arxiv.org/abs/2402.01680</a></li>
+  <li><strong>关注点</strong>: 多智能体专项综述 | <strong>推荐度</strong>: ★★★★</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Large Language Models (LLMs) have achieved remarkable success across a wide array of tasks. Recently, based on the development of using one LLM as a single planning or decision-making agent, LLM-based multi-agent systems have achieved considerable progress in complex problem-solving and world simulation. To provide the community with an overview of this dynamic field, we present this survey to offer an in-depth discussion on the essential aspects of multi-agent systems based on LLMs, as well as the challenges.</div>
+<p><strong>中文摘要：</strong>大语言模型（LLM）在广泛的任务中取得了卓越成功。近年来，在将单个LLM作为规划或决策智能体的发展基础上，基于LLM的多智能体系统在复杂问题求解和世界模拟方面取得了可观进展。为了向社区提供对这一活跃领域的概览，本综述对基于LLM的多智能体系统的核心方面及其挑战进行了深入讨论。</p>
+</details>
+
+<h3>D. Agent AI: Surveying the Horizons of Multimodal Interaction</h3>
+<ul>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2401.03568">https://arxiv.org/abs/2401.03568</a></li>
+  <li><strong>关注点</strong>: 多模态智能体综述 | <strong>推荐度</strong>: ★★★</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Multi-modal AI systems will likely become a ubiquitous presence in our everyday lives. A promising approach to making these systems more interactive is to embody them as agents within physical and virtual environments. We define "Agent AI" as a class of interactive systems that can perceive visual stimuli, language inputs, and other environmentally-grounded data, and can produce meaningful embodied actions. We argue that by developing agentic AI systems in grounded environments, one can also mitigate the hallucinations of large foundation models.</div>
+<p><strong>中文摘要：</strong>多模态AI系统可能会成为我们日常生活中无处不在的存在。使这些系统更具交互性的一个有前景的方法是将其具身化为物理和虚拟环境中的智能体。我们将"智能体AI"（Agent AI）定义为一类交互系统，能够感知视觉刺激、语言输入和其他环境基础数据，并产生有意义的具身动作。我们认为，通过在具身环境中开发智能体AI系统，还可以缓解大型基础模型的幻觉问题。</p>
+</details>
+
+<h3>E. A Survey on Large Language Model-Based Game Agents</h3>
+<ul>
+  <li><strong>链接</strong>: <a href="https://arxiv.org/abs/2404.02039">https://arxiv.org/abs/2404.02039</a></li>
+  <li><strong>关注点</strong>: 游戏智能体综述 | <strong>推荐度</strong>: ★★★</li>
+</ul>
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract & 中文翻译</summary>
+  <div class="abstract-content">Game environments provide rich, controllable settings that stimulate many aspects of real-world complexity. This survey offers an up-to-date review of LLM-based game agents (LLMGAs) through a unified reference architecture. At the single-agent level, we synthesize existing studies around three core components: memory, reasoning, and perception-action interfaces. At the multi-agent level, we outline how communication protocols and organizational models support coordination, role differentiation, and large-scale social behaviors.</div>
+<p><strong>中文摘要：</strong>游戏环境提供了丰富、可控的设定，能够激发现实世界复杂性的诸多方面。本综述通过统一的参考架构，对基于LLM的游戏智能体（LLMGAs）进行了最新回顾。在单智能体层面，我们围绕三个核心组件综合现有研究：记忆（Memory）、推理（Reasoning）和感知-行动接口（Perception-Action Interfaces）。在多智能体层面，我们概述了通信协议和组织模型如何支持协调、角色分化和大规模社会行为。</p>
+</details>
+
+<hr>
+
+<h2>推荐阅读顺序</h2>
+<pre><code>入门：
+  ReAct → Generative Agents 原文 → 任选一篇综述(★2 或 ★3)
+
+深入：
+  Memory:      MemGPT(#11) → Humanoid Agents(#12)
+  Multi-Agent: CAMEL(#6) → MetaGPT(#7) → AutoGen(#8)
+  Evaluation:  AgentBench(#10) → SOTOPIA(#19)
+
+前沿：
+  1000人版(★5) → Project Sid(#22) → AgentScope(#21) → Scaling(#25)</code></pre>
+</section>
+
+<!-- ==================== 06 开源资源与实践 ==================== -->
+<section class="chapter" id="ch06">
+<h1>06 开源资源与实践</h1>
+
+<h2>官方代码仓库</h2>
+
+<h3>joonspk-research/generative_agents</h3>
+<ul>
+  <li><strong>地址</strong>: <a href="https://github.com/joonspk-research/generative_agents">https://github.com/joonspk-research/generative_agents</a></li>
+  <li><strong>Stars</strong>: 17k+</li>
+  <li><strong>语言</strong>: Python</li>
+  <li><strong>技术栈</strong>:
+    <ul>
+      <li>后端：Python + OpenAI API (GPT-3.5/GPT-4)</li>
+      <li>前端：Phaser.js（像素风格 2D 游戏引擎）</li>
+      <li>记忆存储：JSON 文件（非数据库）</li>
+      <li>Embedding：OpenAI text-embedding-ada-002</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>代码结构（关键目录）</h3>
+<pre><code>generative_agents/
+├── reverie/                    # 核心智能体引擎
+│   ├── backend_server/
+│   │   ├── persona/            # 智能体相关
+│   │   │   ├── memory_structures/
+│   │   │   │   ├── associative_memory.py   # 记忆流实现
+│   │   │   │   ├── scratch.py              # 短期工作记忆
+│   │   │   │   └── spatial_memory.py       # 空间记忆
+│   │   │   ├── cognitive_modules/
+│   │   │   │   ├── retrieve.py             # 记忆检索
+│   │   │   │   ├── reflect.py              # 反思机制
+│   │   │   │   ├── plan.py                 # 规划机制
+│   │   │   │   ├── perceive.py             # 感知模块
+│   │   │   │   └── converse.py             # 对话模块
+│   │   │   └── persona.py                  # 智能体主类
+│   │   ├── maze.py             # 地图/环境
+│   │   └── reverie.py          # 主循环
+│   └── frontend/               # Phaser.js 前端
+├── environment/                # 环境配置
+└── storage/                    # 模拟数据存储</code></pre>
+
+<h3>运行方式</h3>
+<pre><code># 1. 安装依赖
+pip install -r requirements.txt
+
+# 2. 配置 OpenAI API Key
+export OPENAI_API_KEY="your-key"
+
+# 3. 启动后端
+cd reverie/backend_server
+python reverie.py
+
+# 4. 启动前端（另一个终端）
+# 用浏览器打开前端页面</code></pre>
+
+<h3>注意事项</h3>
+<ul>
+  <li>需要 OpenAI API key，运行完整模拟费用较高（估计 $50-200/次完整模拟）</li>
+  <li>默认使用 GPT-3.5-turbo，可切换为 GPT-4</li>
+  <li>前端是静态页面，通过 WebSocket 与后端通信</li>
+</ul>
+
+<hr>
+
+<h2>社区复现与改进项目</h2>
+
+<h3>1. AI Town</h3>
+<ul>
+  <li><strong>开发者</strong>: Convex + a16z</li>
+  <li><strong>地址</strong>: <a href="https://github.com/a16z-infra/ai-town">https://github.com/a16z-infra/ai-town</a></li>
+  <li><strong>技术栈</strong>: TypeScript, Convex (后端), Phaser.js</li>
+  <li><strong>特点</strong>:
+    <ul>
+      <li>完整的 Web 端部署方案</li>
+      <li>实时数据库（Convex）替代 JSON 文件</li>
+      <li>支持自定义智能体角色</li>
+      <li>可部署到云端，多人在线观看</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>2. GPTeam</h3>
+<ul>
+  <li><strong>地址</strong>: <a href="https://github.com/101dotxyz/GPTeam">https://github.com/101dotxyz/GPTeam</a></li>
+  <li><strong>特点</strong>: 简化版的多智能体社会模拟，支持自定义场景</li>
+</ul>
+
+<h3>3. AgentSims</h3>
+<ul>
+  <li><strong>地址</strong>: <a href="https://github.com/py499372727/AgentSims">https://github.com/py499372727/AgentSims</a></li>
+  <li><strong>特点</strong>: 开源评估平台，更注重可控实验</li>
+</ul>
+
+<h3>4. Generative Agents 中文复现</h3>
+<ul>
+  <li>社区有多个中文版本，替换为中文 LLM（如 ChatGLM、Qwen）</li>
+  <li>注意：中文 LLM 的指令遵循能力会影响模拟质量</li>
+</ul>
+
+<h3>5. LangChain / LlamaIndex 集成</h3>
+<ul>
+  <li>记忆流可以用 LangChain 的 Memory 模块实现</li>
+  <li>向量检索可以用 LlamaIndex + ChromaDB/Pinecone</li>
+</ul>
+
+<hr>
+
+<h2>多智能体开发框架</h2>
+
+<h3>通用框架</h3>
+<table>
+  <thead><tr><th>框架</th><th>开发者</th><th>语言</th><th>适用场景</th><th>Stars</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://github.com/microsoft/autogen">AutoGen</a></td><td>Microsoft</td><td>Python</td><td>通用多智能体对话</td><td>35k+</td></tr>
+    <tr><td><a href="https://github.com/crewAIInc/crewAI">CrewAI</a></td><td>CrewAI</td><td>Python</td><td>任务型多智能体协作</td><td>20k+</td></tr>
+    <tr><td><a href="https://github.com/langchain-ai/langgraph">LangGraph</a></td><td>LangChain</td><td>Python</td><td>图结构智能体编排</td><td>8k+</td></tr>
+    <tr><td><a href="https://github.com/modelscope/agentscope">AgentScope</a></td><td>阿里巴巴</td><td>Python</td><td>大规模多智能体</td><td>5k+</td></tr>
+    <tr><td><a href="https://github.com/camel-ai/camel">CAMEL</a></td><td>KAUST</td><td>Python</td><td>角色扮演多智能体</td><td>5k+</td></tr>
+    <tr><td><a href="https://github.com/geekan/MetaGPT">MetaGPT</a></td><td>DeepWisdom</td><td>Python</td><td>软件开发多智能体</td><td>45k+</td></tr>
+  </tbody>
+</table>
+
+<h3>记忆管理工具</h3>
+<table>
+  <thead><tr><th>工具</th><th>用途</th><th>特点</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://github.com/letta-ai/letta">Letta (MemGPT)</a></td><td>长期记忆管理</td><td>虚拟内存分页，自动归档</td></tr>
+    <tr><td><a href="https://github.com/mem0ai/mem0">Mem0</a></td><td>智能记忆层</td><td>自动提取和组织记忆</td></tr>
+    <tr><td><a href="https://github.com/chroma-core/chroma">ChromaDB</a></td><td>向量数据库</td><td>轻量级，适合原型</td></tr>
+    <tr><td><a href="https://www.pinecone.io/">Pinecone</a></td><td>向量数据库</td><td>云端服务，适合生产</td></tr>
+    <tr><td><a href="https://github.com/weaviate/weaviate">Weaviate</a></td><td>向量数据库</td><td>支持混合搜索</td></tr>
+  </tbody>
+</table>
+
+<h3>环境/仿真引擎</h3>
+<table>
+  <thead><tr><th>工具</th><th>用途</th><th>特点</th></tr></thead>
+  <tbody>
+    <tr><td>PettingZoo</td><td>多智能体环境</td><td>标准化接口</td></tr>
+    <tr><td>Unity ML-Agents</td><td>3D 环境</td><td>游戏级渲染</td></tr>
+    <tr><td>Phaser.js</td><td>2D 游戏引擎</td><td>原版小镇使用</td></tr>
+    <tr><td>Minecraft (MCP)</td><td>开放世界</td><td>Voyager, Project Sid 使用</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>快速复现路线</h2>
+
+<h3>最小可行版（1-2天）</h3>
+<pre><code>1. Fork 官方仓库
+2. 配置 OpenAI API Key
+3. 减少智能体数量到 3-5 个（降低成本）
+4. 运行 1 小时模拟时间
+5. 观察记忆流和行为日志</code></pre>
+
+<h3>自定义版（3-5天）</h3>
+<pre><code>1. 基于官方代码修改角色设定
+2. 替换为其他 LLM（Claude, Qwen, Llama）
+3. 修改环境地图（添加新场所）
+4. 添加新的交互机制</code></pre>
+
+<h3>从零搭建（1-2周）</h3>
+<pre><code>1. 用 LangGraph/AutoGen 构建多智能体框架
+2. 实现记忆流 + 检索（ChromaDB）
+3. 实现反思和规划模块
+4. 设计简单的 2D 环境（Phaser.js 或纯文本）
+5. 连接 LLM API
+6. 运行实验并评估</code></pre>
+
+<h3>成本优化建议</h3>
+<ul>
+  <li>用 GPT-4o-mini 或开源模型替代 GPT-4（成本降低 10-50x）</li>
+  <li>减少不必要的 LLM 调用（缓存重复 prompt）</li>
+  <li>降低模拟粒度（从5分钟改为15分钟一步）</li>
+  <li>对日常行为使用规则引擎，仅对关键决策调用 LLM</li>
+</ul>
+</section>
+
+<!-- ==================== 07 应用场景与商业化 ==================== -->
+<section class="chapter" id="ch07">
+<h1>07 应用场景与商业化</h1>
+
+<h2>应用场景全景</h2>
+
+<h3>1. 游戏 NPC</h3>
+<p><strong>痛点</strong>：传统游戏 NPC 基于行为树/脚本，对话重复、行为呆板</p>
+<p><strong>解决方案</strong>：用 Generative Agents 架构让 NPC 拥有记忆、反思和规划能力</p>
+
+<p><strong>实际案例</strong>：</p>
+<ul>
+  <li><strong>Inworld AI</strong>：为游戏开发者提供 AI NPC 引擎，支持记忆和情感系统。已与多家游戏工作室合作</li>
+  <li><strong>Convai</strong>：面向虚幻引擎/Unity 的 AI 角色平台，NPC 能记住玩家行为</li>
+  <li><strong>Replica Studios</strong>：AI 语音 + 行为驱动的游戏角色</li>
+  <li><strong>Ubisoft NEO NPCs</strong>：育碧展示的 AI 驱动 NPC Demo</li>
+</ul>
+
+<p><strong>技术挑战</strong>：</p>
+<ul>
+  <li>响应延迟（LLM 推理 vs 游戏实时性要求）</li>
+  <li>成本（每个 NPC 的每次决策都调 LLM）</li>
+  <li>内容安全（NPC 可能说出不当内容）</li>
+</ul>
+
+<hr>
+
+<h3>2. 社会科学研究</h3>
+<p><strong>痛点</strong>：真人实验成本高、难以控制变量、伦理限制</p>
+<p><strong>解决方案</strong>：用 AI 智能体替代/补充真人实验</p>
+
+<p><strong>应用方向</strong>：</p>
+<table>
+  <thead><tr><th>方向</th><th>示例</th><th>价值</th></tr></thead>
+  <tbody>
+    <tr><td>政策模拟</td><td>模拟新税收政策对社区行为的影响</td><td>低成本政策预评估</td></tr>
+    <tr><td>舆论传播</td><td>模拟信息/谣言在社交网络中的传播</td><td>理解传播机制</td></tr>
+    <tr><td>选举模拟</td><td>模拟候选人辩论和选民态度变化</td><td>预测选举走向</td></tr>
+    <tr><td>经济实验</td><td>模拟市场交易和价格形成</td><td>验证经济理论</td></tr>
+    <tr><td>疫情模拟</td><td>模拟防疫政策下的社会行为</td><td>公共卫生决策支持</td></tr>
+  </tbody>
+</table>
+
+<p><strong>关键论文</strong>：</p>
+<ul>
+  <li>WarAgent：模拟世界大战决策过程</li>
+  <li>Generative Agents 1000人版：验证 AI 模拟人可以近似真人调查结果</li>
+</ul>
+
+<hr>
+
+<h3>3. 用户行为仿真</h3>
+<p><strong>痛点</strong>：用户研究需要大量真实用户，耗时耗资</p>
+<p><strong>解决方案</strong>：创建 AI 用户群体，模拟产品使用行为</p>
+
+<p><strong>应用方向</strong>：</p>
+<ul>
+  <li><strong>推荐系统测试</strong>：RecAgent 用智能体模拟用户对推荐内容的反应</li>
+  <li><strong>产品原型测试</strong>：在产品上线前用 AI 用户进行压力测试</li>
+  <li><strong>A/B 测试预筛</strong>：用 AI 用户预测不同方案的效果</li>
+  <li><strong>UX 研究</strong>：观察 AI 用户与界面的交互模式</li>
+</ul>
+
+<hr>
+
+<h3>4. 虚拟社交与陪伴</h3>
+<p><strong>产品方向</strong>：</p>
+<ul>
+  <li><strong>AI 角色互动</strong>：Character.AI 类产品，但具有持久记忆</li>
+  <li><strong>虚拟社区</strong>：AI 居民构成的在线社区</li>
+  <li><strong>数字分身</strong>：基于个人数据创建的 AI 代理</li>
+</ul>
+
+<hr>
+
+<h3>5. 教育与培训</h3>
+<p><strong>应用场景</strong>：</p>
+<ul>
+  <li><strong>语言学习</strong>：与 AI 角色进行情境对话练习</li>
+  <li><strong>社交技能训练</strong>：模拟面试、谈判、冲突调解场景</li>
+  <li><strong>医学教育</strong>：模拟病人进行问诊练习</li>
+  <li><strong>历史教育</strong>：与"历史人物"智能体对话</li>
+</ul>
+
+<hr>
+
+<h2>商业化现状</h2>
+
+<h3>已获融资的公司</h3>
+<table>
+  <thead><tr><th>公司</th><th>方向</th><th>融资</th><th>核心产品</th></tr></thead>
+  <tbody>
+    <tr><td>Inworld AI</td><td>游戏 AI NPC</td><td>$500M+ 估值</td><td>NPC 引擎</td></tr>
+    <tr><td>Convai</td><td>游戏 AI 角色</td><td>数千万美元</td><td>虚幻/Unity 插件</td></tr>
+    <tr><td>Altera.AI</td><td>AI 文明模拟</td><td>Y Combinator</td><td>Project Sid</td></tr>
+    <tr><td>Character.AI</td><td>AI 角色互动</td><td>$1B+ 估值</td><td>角色对话平台</td></tr>
+    <tr><td>Letta (MemGPT)</td><td>Agent 记忆</td><td>YC 孵化</td><td>长期记忆框架</td></tr>
+  </tbody>
+</table>
+
+<h3>商业化模式</h3>
+<ol>
+  <li><strong>PaaS</strong>：提供 AI Agent 开发平台（Inworld, Convai）</li>
+  <li><strong>SaaS</strong>：直接面向消费者的产品（Character.AI）</li>
+  <li><strong>开源+商业</strong>：开源核心框架，商业化企业版（AutoGen, MetaGPT）</li>
+  <li><strong>研究即服务</strong>：为社科研究机构提供模拟服务</li>
+</ol>
+
+<h3>市场判断</h3>
+<ul>
+  <li>游戏 NPC 是<strong>最接近规模化商业应用</strong>的方向</li>
+  <li>社科模拟目前以<strong>学术研究</strong>为主，商业化较早期</li>
+  <li>用户仿真有<strong>巨大潜力</strong>但信任度建设需要时间</li>
+</ul>
+</section>
+
+<!-- ==================== 08 瓶颈挑战与未来方向 ==================== -->
+<section class="chapter" id="ch08">
+<h1>08 瓶颈挑战与未来方向</h1>
+
+<h2>当前瓶颈</h2>
+
+<h3>1. 成本问题 &#x1F534; 严重</h3>
+<table>
+  <thead><tr><th>场景</th><th>估算成本</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>25个智能体跑2天</td><td>$50-200</td><td>使用 GPT-3.5-turbo</td></tr>
+    <tr><td>25个智能体跑2天</td><td>$500-2000</td><td>使用 GPT-4</td></tr>
+    <tr><td>1000个智能体</td><td>$5000-50000</td><td>大规模模拟</td></tr>
+  </tbody>
+</table>
+
+<p><strong>成本来源</strong>：</p>
+<ul>
+  <li>每个智能体每个时间步都需要调用 LLM（感知、决策、对话）</li>
+  <li>25个智能体 × 每天约100个时间步 × 每步2-5次 LLM 调用 = 每天 5000-12500 次调用</li>
+  <li>记忆检索需要 Embedding API 调用</li>
+</ul>
+
+<p><strong>缓解方案</strong>：</p>
+<ul>
+  <li>使用更便宜的模型（GPT-4o-mini, Claude Haiku, 开源模型）</li>
+  <li>Prompt 缓存和结果缓存</li>
+  <li>降低模拟粒度</li>
+  <li>分层决策（日常行为用规则，关键时刻调 LLM）</li>
+</ul>
+
+<h3>2. 可扩展性 &#x1F534; 严重</h3>
+<p><strong>问题</strong>：</p>
+<ul>
+  <li>智能体数量增加 → LLM 调用呈 O(n) 或 O(n²) 增长（交互场景）</li>
+  <li>记忆流无限增长 → 检索效率下降</li>
+  <li>环境复杂度增加 → 感知信息爆炸</li>
+</ul>
+
+<p><strong>已有探索</strong>：</p>
+<ul>
+  <li>AgentScope：通过分布式架构支持大规模智能体</li>
+  <li>分层架构：群组 Leader 代表群体决策，减少个体 LLM 调用</li>
+  <li>异步执行：智能体不需要同步决策</li>
+</ul>
+
+<h3>3. 长期记忆管理 &#x1F7E1; 中等</h3>
+<p><strong>问题</strong>：</p>
+<ul>
+  <li>记忆流无限增长，上下文窗口有限</li>
+  <li>重要记忆可能被"淹没"</li>
+  <li>缺乏有效的"遗忘"机制</li>
+</ul>
+
+<p><strong>已有方案</strong>：</p>
+<ul>
+  <li>MemGPT/Letta：虚拟内存分页，自动归档旧记忆</li>
+  <li>层次化记忆：短期（工作记忆）→ 长期（归档）→ 语义（抽象）</li>
+  <li>定期"记忆整合"：将多条相关记忆合并为一条总结</li>
+</ul>
+
+<h3>4. 行为一致性 &#x1F7E1; 中等</h3>
+<p><strong>问题</strong>：</p>
+<ul>
+  <li>角色可能"出戏"（不符合人设的行为）</li>
+  <li>长时间运行后性格漂移</li>
+  <li>对同一问题在不同时间给出矛盾回答</li>
+</ul>
+
+<p><strong>原因</strong>：</p>
+<ul>
+  <li>LLM 本身的随机性</li>
+  <li>上下文窗口限制导致人设信息丢失</li>
+  <li>记忆检索的不确定性</li>
+</ul>
+
+<p><strong>缓解方案</strong>：</p>
+<ul>
+  <li>强化人设在 System Prompt 中的权重</li>
+  <li>定期用反思机制巩固核心人设</li>
+  <li>添加一致性检查模块</li>
+</ul>
+
+<h3>5. 幻觉问题 &#x1F7E1; 中等</h3>
+<p><strong>问题</strong>：</p>
+<ul>
+  <li>智能体"记住"从未发生的事</li>
+  <li>对话中编造不存在的事实</li>
+  <li>规划包含不可能的行动</li>
+</ul>
+<p><strong>影响</strong>：破坏模拟的可信度和科学价值</p>
+
+<h3>6. 评估困难 &#x1F7E1; 中等</h3>
+<p><strong>问题</strong>：</p>
+<ul>
+  <li>缺乏标准化的评估指标</li>
+  <li>主要依赖人类评估（成本高、主观性强）</li>
+  <li>涌现行为难以量化</li>
+  <li>不同研究间难以对比</li>
+</ul>
+
+<hr>
+
+<h2>未来方向</h2>
+
+<h3>1. 更大规模的社会模拟</h3>
+<p><strong>趋势</strong>：从 25 人 → 1000 人 → 10万+ 人</p>
+
+<p><strong>技术需求</strong>：</p>
+<ul>
+  <li>分布式智能体计算</li>
+  <li>高效的智能体间通信协议</li>
+  <li>分层和抽象（不是每个人都需要 full LLM reasoning）</li>
+</ul>
+
+<p><strong>代表工作</strong>：</p>
+<ul>
+  <li>Generative Agents 1000人版（Stanford, 2024）</li>
+  <li>Project Sid（Altera, 2024）</li>
+  <li>AgentScope 大规模实验（阿里, 2024）</li>
+</ul>
+
+<h3>2. 多模态智能体</h3>
+<p><strong>方向</strong>：智能体不仅理解文本，还能处理视觉、语音等</p>
+
+<p><strong>可能形态</strong>：</p>
+<ul>
+  <li>能"看到"环境的视觉智能体</li>
+  <li>能"听到"周围声音的智能体</li>
+  <li>能产生表情和肢体语言的智能体</li>
+</ul>
+
+<p><strong>技术基础</strong>：GPT-4V, Claude 3 Vision, Gemini 多模态能力</p>
+
+<h3>3. 与具身智能结合</h3>
+<p><strong>方向</strong>：从虚拟环境走向机器人/物理世界</p>
+
+<p><strong>路线</strong>：</p>
+<pre><code>纯文本模拟 → 2D 虚拟环境 → 3D 虚拟环境 → 物理世界
+（当前主要在前三个阶段）</code></pre>
+
+<h3>4. 个性化与数字分身</h3>
+<p><strong>方向</strong>：基于个人数据创建个人的 AI 分身</p>
+
+<p><strong>应用</strong>：</p>
+<ul>
+  <li>用 AI 分身替你参加虚拟会议</li>
+  <li>在社交模拟中用 AI 分身代表真人</li>
+  <li>个人知识库 + 行为模式 → 个性化智能体</li>
+</ul>
+
+<p><strong>伦理问题</strong>：身份认同、隐私、冒充风险</p>
+
+<h3>5. 混合架构</h3>
+<p><strong>方向</strong>：LLM + 其他技术的混合</p>
+<table>
+  <thead><tr><th>混合方式</th><th>优势</th></tr></thead>
+  <tbody>
+    <tr><td>LLM + 强化学习</td><td>LLM 提供初始策略，RL 优化行为</td></tr>
+    <tr><td>LLM + 知识图谱</td><td>结构化知识辅助 LLM 决策</td></tr>
+    <tr><td>LLM + 规则引擎</td><td>日常行为用规则，关键决策用 LLM</td></tr>
+    <tr><td>LLM + 因果推理</td><td>提高决策的因果理解能力</td></tr>
+  </tbody>
+</table>
+
+<h3>6. 标准化与基准</h3>
+<p><strong>需求</strong>：</p>
+<ul>
+  <li>统一的评估框架和指标</li>
+  <li>标准化的环境接口</li>
+  <li>可复现的实验协议</li>
+  <li>开放的 benchmark 数据集</li>
+</ul>
+
+<p><strong>进展</strong>：</p>
+<ul>
+  <li>SOTOPIA：社交能力评估</li>
+  <li>AgentBench：通用智能体能力评估</li>
+  <li>但仍缺少专门针对"社会模拟可信度"的标准化基准</li>
+</ul>
+
+<h3>7. 伦理与安全</h3>
+<p><strong>核心问题</strong>：</p>
+<ul>
+  <li>AI 智能体模拟真人是否涉及伦理问题？</li>
+  <li>社会模拟结果被用于操纵舆论怎么办？</li>
+  <li>数字分身的权利和责任？</li>
+  <li>深度伪造与虚假社会实验？</li>
+</ul>
+
+<p><strong>行业动态</strong>：</p>
+<ul>
+  <li>学术界开始制定 AI 社会模拟的伦理规范</li>
+  <li>需要区分"模拟研究"和"模拟欺骗"</li>
+</ul>
+</section>
+
+<!-- ==================== 09 自查清单 ==================== -->
+<section class="chapter" id="ch09">
+<h1>09 自查清单</h1>
+
+<details class="abstract">
+  <summary>点击展开摘要 / Abstract</summary>
+  <div class="abstract-content">调研完整性检查：确认你能回答以下所有问题</div>
+</details>
+
+<h2>核心问题 (Problem)</h2>
+<ul>
+  <li class="task-item">&#9745; 斯坦福小镇要解决什么核心问题？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 能否仅通过 LLM + 记忆机制，让智能体展现可信的、持续的、社会化的人类行为
+  </li>
+  <li class="task-item">&#9745; 为什么这个问题重要？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 学术：推动 Agent 从工具到自主行为的范式转变；产业：游戏NPC、社科研究、用户仿真
+  </li>
+</ul>
+
+<h2>方法分类 (Taxonomy)</h2>
+<ul>
+  <li class="task-item">&#9745; 主流方法分几类？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 单智能体 vs 多智能体；多智能体下分合作型、竞争型、社会模拟型
+  </li>
+  <li class="task-item">&#9745; 斯坦福小镇属于哪个分类？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 多智能体 → 社会模拟型 → 开放世界模拟
+  </li>
+  <li class="task-item">&#9745; 各类方法的优缺点？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 见 04_分类体系与发展脉络.md 中的对比表
+  </li>
+</ul>
+
+<h2>评估 (Evaluation)</h2>
+<ul>
+  <li class="task-item">&#9745; 关键 benchmark 和评估指标是什么？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 主要依赖人类评估（行为可信度打分）；量化指标包括信息扩散率、计划执行率等
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 新兴基准：SOTOPIA（社交智能）、AgentBench（通用能力）
+  </li>
+  <li class="task-item">&#9745; 消融实验结论是什么？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 移除 Reflection 影响最大，Memory Retrieval 次之，Planning 对连贯性关键
+  </li>
+</ul>
+
+<h2>前沿 (Frontier)</h2>
+<ul>
+  <li class="task-item">&#9745; 当前 SOTA 是什么？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 1000人版 Generative Agents、Project Sid（1000+ 智能体 Minecraft 文明）
+  </li>
+  <li class="task-item">&#9745; 瓶颈在哪？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 成本、可扩展性、长期记忆管理、行为一致性、评估困难
+  </li>
+</ul>
+
+<h2>资源 (Resources)</h2>
+<ul>
+  <li class="task-item">&#9745; 有哪些开源可用的代码/模型/数据？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 官方仓库、AI Town、AutoGen、MetaGPT、AgentScope 等
+  </li>
+  <li class="task-item">&#9745; 快速复现路线是什么？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 见 06_开源资源与实践.md 中的三种路线
+  </li>
+</ul>
+
+<h2>上下游关系 (Context)</h2>
+<ul>
+  <li class="task-item">&#9745; 上游依赖什么？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ LLM 基础能力（推理、规划、角色扮演、长文本、Embedding）
+  </li>
+  <li class="task-item">&#9745; 下游服务什么应用？
+    <br>&nbsp;&nbsp;&nbsp;&nbsp;→ 游戏NPC、社科研究、用户仿真、虚拟社交、教育培训
+  </li>
+</ul>
+
+<hr>
+
+<h2>进一步深入方向</h2>
+<p>根据你的兴趣，可以选择以下方向深入：</p>
+<table>
+  <thead><tr><th>如果你关注...</th><th>建议下一步</th></tr></thead>
+  <tbody>
+    <tr><td>论文原理</td><td>精读原文 Section 3-5，重点看 Memory Retrieval 的公式推导</td></tr>
+    <tr><td>代码实现</td><td>Fork 官方仓库，跑一次最小模拟，读 cognitive_modules/ 下的代码</td></tr>
+    <tr><td>工程落地</td><td>学习 AutoGen/LangGraph，搭建自己的多智能体系统</td></tr>
+    <tr><td>学术研究</td><td>关注 SOTOPIA 评估框架，寻找 evaluation 方向的空白</td></tr>
+    <tr><td>创业/产品</td><td>研究 Inworld AI 和 Convai 的产品形态和商业模式</td></tr>
+    <tr><td>大规模模拟</td><td>研究 AgentScope 的分布式架构</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ==================== 10 持续跟进与热点融合 ==================== -->
+<section class="chapter" id="ch10">
+<h1>10 持续跟进与热点融合</h1>
+
+<blockquote>静态调研只是起点。一个方向的真正掌握，在于能把新信息快速"挂"到已有框架上。</blockquote>
+
+<details class="abstract">
+  <summary>点击展开摘要 / Executive Summary</summary>
+  <div class="abstract-content">
+
+<p><strong>1. 不要"追论文"，要"用框架接住论文"。</strong> 你已经有了完整的知识框架（01-09），任何新信息出现时，第一反应不是"又要学新东西"，而是"它挂到我框架的哪个节点上"。这样学习是 O(1) 的归类操作，而不是 O(n) 的线性堆积。</p>
+
+<p><strong>2. 六个当前热点直接关联这个方向。</strong> 不需要额外追热点，热点会主动撞上来：</p>
+
+<table>
+  <thead><tr><th>热点</th><th>与小镇的连接</th><th>最小行动</th></tr></thead>
+  <tbody>
+    <tr><td>Agent 框架工程化 (Claude SDK / OpenAI Agents)</td><td>小镇架构的工程级重新实现</td><td>用新框架实现最小版小镇</td></tr>
+    <tr><td>MCP 协议</td><td>智能体接入真实世界数据源</td><td>思考 MCP 如何改变环境感知层</td></tr>
+    <tr><td>推理模型 (o1/o3/Opus)</td><td>Reflection 质量可能质变</td><td>对比不同模型的反思输出</td></tr>
+    <tr><td>开源模型平价化 (Llama/Qwen/DeepSeek)</td><td>成本瓶颈被直接缓解</td><td>用本地模型跑一次模拟</td></tr>
+    <tr><td>Manus 等 Agent 产品</td><td>技术栈高度重合，方向不同</td><td>分析架构异同</td></tr>
+    <tr><td>多智能体安全</td><td>小镇是研究涌现行为的实验室</td><td>关注对齐方向论文</td></tr>
+  </tbody>
+</table>
+
+<p><strong>3. 节奏是 5分钟/天 + 30分钟/周 + 2小时/月。</strong> 不是一次性学完就结束，而是建立持续吸收的节奏——每日扫标题感知信号，每周精读一篇新论文并归类，每月复盘框架是否需要更新。</p>
+
+<p><strong>4. 最高性价比的一步是"实现"而非"阅读"。</strong> 用 3 个 Agent + 本地 LLM 跑一个文本版小镇，1-2天，$0-5 成本，收获超过读 5 篇论文。实现过程中你会自然遇到所有关键问题：记忆检索怎么排序？反思何时触发？计划如何动态调整？</p>
+
+  </div>
+</details>
+
+<hr>
+
+<h2>一、核心思路：用框架吸收信息，而不是堆积信息</h2>
+
+<p>你已经通过前9章建立了斯坦福小镇的知识框架：</p>
+
+<pre><code>问题定义 → 技术架构 → 分类体系 → 论文脉络 → 实践资源 → 应用场景 → 瓶颈前沿</code></pre>
+
+<p>新信息出现时，不要"再读一篇论文"，而是问自己：</p>
+
+<blockquote><strong>这条新信息挂到我框架的哪个节点上？它是补充、修正、还是颠覆了某个已有认知？</strong></blockquote>
+
+<table>
+  <thead><tr><th>新信息类型</th><th>挂到哪里</th><th>动作</th></tr></thead>
+  <tbody>
+    <tr><td>新论文/新方法</td><td>05_论文清单 + 03_技术架构</td><td>归类到 taxonomy，判断是增量还是范式变化</td></tr>
+    <tr><td>新产品/新公司</td><td>07_应用场景</td><td>看它解决了08_瓶颈的哪个问题</td></tr>
+    <tr><td>新框架/新工具</td><td>06_开源资源</td><td>试跑 demo，对比已有工具</td></tr>
+    <tr><td>大模型能力升级</td><td>03_技术架构(上游)</td><td>重新评估哪些瓶颈被缓解</td></tr>
+    <tr><td>负面消息/失败案例</td><td>08_瓶颈挑战</td><td>验证或更新你对限制的理解</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>二、当前热点与斯坦福小镇的交叉点</h2>
+
+<p>以下是 2025-2026 年最值得关注的热点，以及它们如何与这个方向连接：</p>
+
+<h3>热点 1：Agent 框架工程化浪潮</h3>
+
+<p><strong>背景</strong>：OpenAI Agents SDK、Anthropic Claude Code/Agent SDK、Google ADK 等大厂密集发布 Agent 开发框架，Agent 从论文走向工程标准化。</p>
+
+<p><strong>与小镇的关系</strong>：</p>
+<ul>
+  <li>小镇的 Memory-Reflection-Planning 是<strong>学术原型</strong></li>
+  <li>这些框架提供了<strong>工程级实现</strong>：更好的记忆管理、工具调用、错误恢复</li>
+  <li><strong>学习行动</strong>：用 Claude Agent SDK 或 OpenAI Agents SDK 重新实现一个最小版小镇，体会工程和论文的差距</li>
+</ul>
+
+<h3>热点 2：MCP (Model Context Protocol) 与工具生态</h3>
+
+<p><strong>背景</strong>：Anthropic 推出的 MCP 协议正在成为 Agent 与外部工具交互的标准。</p>
+
+<p><strong>与小镇的关系</strong>：</p>
+<ul>
+  <li>小镇中的智能体通过自然语言感知环境，交互方式原始</li>
+  <li>MCP 可以让智能体用标准化协议连接任意外部服务（数据库、API、文件系统）</li>
+  <li><strong>学习行动</strong>：思考如果小镇智能体通过 MCP 接入真实世界数据源（天气API、新闻API），行为会如何变化</li>
+</ul>
+
+<h3>热点 3：推理模型 (o1/o3/Claude Opus) 与 Agent 能力跃升</h3>
+
+<p><strong>背景</strong>：具有深度推理能力的模型大幅提升了 Agent 的规划和反思质量。</p>
+
+<p><strong>与小镇的关系</strong>：</p>
+<ul>
+  <li>原版小镇用 GPT-3.5，反思质量有限</li>
+  <li>推理模型可能让 Reflection 机制产生质的飞跃：更深的因果推理、更准确的他人建模</li>
+  <li><strong>学习行动</strong>：对比同一场景下，GPT-3.5 vs GPT-4o vs 推理模型 生成的反思质量差异</li>
+</ul>
+
+<h3>热点 4：开源模型平价化 (Llama 4, Qwen 3, DeepSeek)</h3>
+
+<p><strong>背景</strong>：开源模型能力逼近闭源，推理成本暴降。</p>
+
+<p><strong>与小镇的关系</strong>：</p>
+<ul>
+  <li>直接缓解<strong>08_瓶颈 #1（成本问题）</strong></li>
+  <li>使得千人级模拟从"烧钱实验"变为"个人可复现"</li>
+  <li><strong>学习行动</strong>：用 Qwen/Llama 本地部署，跑一次小规模模拟，记录成本对比</li>
+</ul>
+
+<h3>热点 5：Manus AI 等自主 Agent 产品爆发</h3>
+
+<p><strong>背景</strong>：Manus、Devin、OpenAI Operator 等产品展示了 Agent 的商业化形态。</p>
+
+<p><strong>与小镇的关系</strong>：</p>
+<ul>
+  <li>这些是<strong>单智能体 + 任务导向</strong>的产品化</li>
+  <li>小镇是<strong>多智能体 + 行为模拟</strong>的研究方向</li>
+  <li>两者的技术栈（记忆、规划、工具调用）高度重合</li>
+  <li><strong>学习行动</strong>：分析 Manus 的架构，对比小镇架构，找出共性和差异</li>
+</ul>
+
+<h3>热点 6：AI 安全与对齐 (Alignment)</h3>
+
+<p><strong>背景</strong>：多智能体系统的安全问题日益受到关注——智能体之间会不会串谋？会不会产生有害涌现行为？</p>
+
+<p><strong>与小镇的关系</strong>：</p>
+<ul>
+  <li>小镇是研究<strong>多智能体涌现行为</strong>的天然实验室</li>
+  <li>对齐研究需要理解：当多个 Agent 自由交互时，群体行为是否可控？</li>
+  <li><strong>学习行动</strong>：关注 Anthropic/DeepMind 关于多智能体安全的论文</li>
+</ul>
+
+<hr>
+
+<h2>三、信息源与跟进节奏</h2>
+
+<h3>每日（5分钟）：感知信号</h3>
+
+<table>
+  <thead><tr><th>渠道</th><th>用法</th><th>关注什么</th></tr></thead>
+  <tbody>
+    <tr><td>Twitter/X</td><td>关注 @jaboratory (Joon Sung Park), @DrJimFan, @kaboratory</td><td>核心作者动态</td></tr>
+    <tr><td>Hugging Face Daily Papers</td><td>扫标题</td><td>agent / simulation / multi-agent 关键词</td></tr>
+    <tr><td>AI News 聚合（如 TLDR AI）</td><td>扫标题</td><td>新产品、新框架发布</td></tr>
+  </tbody>
+</table>
+
+<h3>每周（30分钟）：深度吸收</h3>
+
+<table>
+  <thead><tr><th>动作</th><th>具体做法</th></tr></thead>
+  <tbody>
+    <tr><td>精读 1 篇新论文</td><td>从 Papers with Code 的 Agent 排行榜选</td></tr>
+    <tr><td>更新论文清单</td><td>新论文归入 05_论文清单 的合适梯队</td></tr>
+    <tr><td>跑一个 demo</td><td>新框架/工具出来时，花30分钟跑通 hello world</td></tr>
+  </tbody>
+</table>
+
+<h3>每月（2小时）：结构化复盘</h3>
+
+<table>
+  <thead><tr><th>动作</th><th>具体做法</th></tr></thead>
+  <tbody>
+    <tr><td>更新知识图谱</td><td>04_分类体系 的 taxonomy 是否需要新增分支？</td></tr>
+    <tr><td>更新瓶颈判断</td><td>08_瓶颈 里哪些被新技术缓解了？</td></tr>
+    <tr><td>写一篇短总结</td><td>用自己的话写"本月这个方向最重要的3件事"</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>四、高效学习的具体技巧</h2>
+
+<h3>技巧 1：用"对比表"吸收新论文</h3>
+
+<p>不要孤立地读新论文，而是和已知工作做对比：</p>
+
+<pre><code>新论文: [XXX]
+vs 斯坦福小镇:
+  - 记忆机制有什么不同？
+  - 规模是多少？
+  - 评估方法有改进吗？
+  - 解决了小镇的哪个瓶颈？</code></pre>
+
+<p>这样每篇新论文只需 15 分钟就能定位其增量价值。</p>
+
+<h3>技巧 2：用"实现"代替"阅读"</h3>
+
+<p>读 10 篇论文不如自己实现 1 个最小版本：</p>
+
+<pre><code>最高性价比的实践路径：
+1. 用 3 个 Agent + 本地 LLM 跑一个文本版小镇（不需要 UI）
+2. 实现 Memory Stream + Retrieval（用 ChromaDB）
+3. 加上 Reflection（最核心的创新点）
+4. 观察 3 个 Agent 两天的行为日志
+
+预计耗时：1-2 天
+预计成本：$0（本地模型）或 $1-5（API）
+收获：超过读 5 篇论文</code></pre>
+
+<h3>技巧 3：用"教"来检验理解</h3>
+
+<p>向别人（或 AI）解释时，你会发现自己哪里是"觉得懂了"但其实模糊：</p>
+
+<ul>
+  <li>尝试给同事做一次 15 分钟的分享</li>
+  <li>或者写一篇公众号/博客</li>
+  <li>重点解释：为什么 Reflection 是最关键的创新？为什么不是 Planning？</li>
+</ul>
+
+<h3>技巧 4：跨方向迁移思考</h3>
+
+<p>斯坦福小镇的技术不是孤立的。把核心思想迁移到你实际工作中：</p>
+
+<table>
+  <thead><tr><th>如果你做...</th><th>可以借鉴的思想</th></tr></thead>
+  <tbody>
+    <tr><td>推荐系统</td><td>用 Memory Stream 建模用户兴趣演变</td></tr>
+    <tr><td>客服系统</td><td>用 Reflection 让客服 Agent 积累经验</td></tr>
+    <tr><td>游戏开发</td><td>完整的 NPC 架构可以直接复用</td></tr>
+    <tr><td>产品设计</td><td>用 Agent 模拟用户测试产品原型</td></tr>
+    <tr><td>社科研究</td><td>用小镇作为低成本实验沙盒</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>五、自查：你真的学会了吗？</h2>
+
+<p>完成以下挑战说明你真正掌握了这个方向：</p>
+
+<ul>
+  <li class="task-item"><input type="checkbox" disabled> <strong>能画出</strong>完整的技术架构图（不看资料）</li>
+  <li class="task-item"><input type="checkbox" disabled> <strong>能解释</strong>为什么 Reflection 比 Planning 更关键（消融实验）</li>
+  <li class="task-item"><input type="checkbox" disabled> <strong>能对比</strong>斯坦福小镇 vs MetaGPT vs AutoGen 的核心差异</li>
+  <li class="task-item"><input type="checkbox" disabled> <strong>能跑通</strong>一个最小版本的多智能体模拟</li>
+  <li class="task-item"><input type="checkbox" disabled> <strong>能判断</strong>一篇新论文属于 taxonomy 的哪个分支</li>
+  <li class="task-item"><input type="checkbox" disabled> <strong>能预判</strong>下一个可能的突破点在哪里</li>
+  <li class="task-item"><input type="checkbox" disabled> <strong>能给出</strong>在自己工作领域的一个应用方案</li>
+</ul>
+</section>
+
+<!-- ==================== 11 Agent Memory Retrieval 专题 ==================== -->
+<section class="chapter" id="ch11">
+<h1>11 Agent Memory Retrieval 专题</h1>
+
+<blockquote>斯坦福小镇中 Retrieval 是连接"记忆"和"行动"的关键桥梁。
+本文以 MECE 原则梳理这个子方向的完整论文脉络。</blockquote>
+
+<hr>
+
+<h2>MECE 分类总览</h2>
+
+<p>Agent Memory Retrieval 可以从两个正交维度进行 MECE 拆分：</p>
+
+<pre><code>维度一：检索信号（用什么来检索）
+├── A. 语义相关性（Relevance）     → 向量相似度
+├── B. 时间衰减（Recency）         → 越近越重要
+├── C. 重要性评分（Importance）     → LLM 打分
+└── D. 多信号融合（Hybrid）         → 加权组合 A+B+C+更多
+
+维度二：记忆结构（从什么结构里检索）
+├── I.   扁平流（Flat Stream）      → 按时间排列的列表
+├── II.  分层存储（Hierarchical）    → 短期/长期/归档多层
+├── III. 图结构（Graph-based）      → 知识图谱/关系网络
+└── IV.  数据库（Database-backed）  → SQL/结构化查询</code></pre>
+
+<p><strong>交叉矩阵</strong>：</p>
+
+<table>
+  <thead>
+    <tr><th></th><th>I. 扁平流</th><th>II. 分层</th><th>III. 图结构</th><th>IV. 数据库</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>A. 语义</strong></td><td>DPR, Contriever</td><td>RAG</td><td>AriGraph</td><td>-</td></tr>
+    <tr><td><strong>B. 时间</strong></td><td>原版小镇</td><td>MemGPT</td><td>Zep</td><td>-</td></tr>
+    <tr><td><strong>C. 重要性</strong></td><td>原版小镇</td><td>Hindsight</td><td>-</td><td>-</td></tr>
+    <tr><td><strong>D. 融合</strong></td><td><strong>原版小镇</strong> ★</td><td><strong>A-Mem</strong></td><td><strong>MemR3</strong></td><td><strong>ChatDB</strong></td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>一、按检索信号分类</h2>
+
+<h3>A. 语义相关性检索（Relevance-based）</h3>
+
+<p>最基础的方式：把记忆编码为向量，用 cosine similarity 检索最相关的 top-k。</p>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>方法</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>DPR (Dense Passage Retrieval)</td><td>2020</td><td>双塔编码器，query 和 passage 分别编码后计算相似度</td><td><a href="https://arxiv.org/abs/2004.04906" target="_blank">arxiv</a></td></tr>
+    <tr><td>Contriever</td><td>2022</td><td>无监督对比学习训练的密集检索器</td><td><a href="https://arxiv.org/abs/2112.09118" target="_blank">arxiv</a></td></tr>
+    <tr><td>Generative Agents (语义维度)</td><td>2023</td><td>用 text-embedding-ada-002 编码记忆，cosine 检索</td><td><a href="https://arxiv.org/abs/2304.03442" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<p><strong>局限</strong>：纯语义检索会捞出"相关但不重要"的记忆，忽略时间和重要性。</p>
+
+<h3>B. 时间衰减检索（Recency-based）</h3>
+
+<p>近期记忆权重更高，模拟人类的"近因效应"。</p>
+
+<pre><code>recency_score = e^(-λ × hours_since_last_access)</code></pre>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>方法</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Generative Agents (时间维度)</td><td>2023</td><td>指数衰减函数，衰减因子 0.995</td><td><a href="https://arxiv.org/abs/2304.03442" target="_blank">arxiv</a></td></tr>
+    <tr><td>MemoryBank</td><td>2023</td><td>引入艾宾浩斯遗忘曲线，动态更新记忆强度</td><td><a href="https://arxiv.org/abs/2305.10250" target="_blank">arxiv</a></td></tr>
+    <tr><td>Temporal Semantic Memory</td><td>2025</td><td>时间感知的个性化检索，区分长期稳定偏好和短期变化</td><td><a href="https://arxiv.org/abs/2601.07468" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<h3>C. 重要性评分检索（Importance-based）</h3>
+
+<p>用 LLM 对每条记忆打重要性分（1-10），区分琐事和关键事件。</p>
+
+<pre><code>Prompt: "On a scale of 1-10, rate the poignancy of: [memory]"
+刷牙 → 1, 分手 → 9</code></pre>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>方法</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Generative Agents (重要性维度)</td><td>2023</td><td>LLM 打分 1-10，静态分配</td><td><a href="https://arxiv.org/abs/2304.03442" target="_blank">arxiv</a></td></tr>
+    <tr><td>Hindsight</td><td>2025</td><td>区分客观事实和主观观点，带置信度分数的动态重要性</td><td><a href="https://arxiv.org/abs/2512.12818" target="_blank">arxiv</a></td></tr>
+    <tr><td>Humanoid Agents</td><td>2023</td><td>加入生理需求权重（饥饿/能量），影响记忆检索优先级</td><td><a href="https://arxiv.org/abs/2310.05418" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<h3>D. 多信号融合检索（Hybrid）</h3>
+
+<p><strong>斯坦福小镇的核心创新就在这里</strong>——不是单一信号，而是加权融合：</p>
+
+<pre><code>score = α × recency + β × importance + γ × relevance</code></pre>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>融合方式</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Generative Agents</strong> ★</td><td>2023</td><td>三因子加权（recency + importance + relevance）</td><td><a href="https://arxiv.org/abs/2304.03442" target="_blank">arxiv</a></td></tr>
+    <tr><td>SCM (Self-Controlled Memory)</td><td>2023</td><td>记忆流 + 控制器，动态调整检索策略</td><td><a href="https://arxiv.org/abs/2304.13343" target="_blank">arxiv</a></td></tr>
+    <tr><td>A-Mem</td><td>2025</td><td>Zettelkasten 式关联网络，动态索引 + 语义 + 关系链接</td><td><a href="https://arxiv.org/abs/2502.12110" target="_blank">arxiv</a></td></tr>
+    <tr><td>MemR3</td><td>2025</td><td>路由器在 retrieve/reflect/answer 三种动作间切换，带全局证据追踪</td><td><a href="https://arxiv.org/abs/2512.20237" target="_blank">arxiv</a></td></tr>
+    <tr><td>AgeMem</td><td>2026</td><td>将 LTM/STM 管理作为 tool-based actions 集成到 agent 策略中</td><td><a href="https://arxiv.org/abs/2601.01885" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>二、按记忆结构分类</h2>
+
+<h3>I. 扁平流（Flat Memory Stream）</h3>
+
+<p><strong>斯坦福小镇的原始设计</strong>：所有记忆按时间顺序存在一个列表中，检索时遍历打分。</p>
+
+<pre><code>[t1: 起床] → [t2: 做早餐] → [t3: 遇到John] → [t4: 聊天] → ...</code></pre>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>特点</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Generative Agents</strong></td><td>2023</td><td>只追加不删除，三因子检索</td><td><a href="https://arxiv.org/abs/2304.03442" target="_blank">arxiv</a></td></tr>
+    <tr><td>Reflexion</td><td>2023</td><td>episodic memory buffer，存反思文本</td><td><a href="https://arxiv.org/abs/2303.11366" target="_blank">arxiv</a></td></tr>
+    <tr><td>RAISE</td><td>2023</td><td>双层记忆流（短期对话 + 长期经验）</td><td><a href="https://arxiv.org/abs/2401.02777" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<p><strong>优点</strong>：简单直观，实现容易</p>
+<p><strong>缺点</strong>：记忆无限增长 → 检索 O(n) 变慢，无法结构化关联</p>
+
+<h3>II. 分层存储（Hierarchical Memory）</h3>
+
+<p>受操作系统虚拟内存启发，将记忆分为多个层级：</p>
+
+<pre><code>┌─────────────┐  快但小
+│ 工作记忆     │  ← 当前上下文窗口（Cache）
+├─────────────┤
+│ 短期记忆     │  ← 最近的对话/观察（RAM）
+├─────────────┤
+│ 长期记忆     │  ← 向量数据库存储（Disk）
+├─────────────┤
+│ 归档/压缩    │  ← 摘要后的历史（Archive）
+└─────────────┘  慢但大</code></pre>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>特点</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>MemGPT / Letta</strong></td><td>2023</td><td>OS 式虚拟内存分页，自动在层级间移动数据</td><td><a href="https://arxiv.org/abs/2310.08560" target="_blank">arxiv</a></td></tr>
+    <tr><td>Mem0</td><td>2025</td><td>增量摘要 + 去重 + 事实提取，生产级记忆层</td><td><a href="https://arxiv.org/abs/2504.19413" target="_blank">arxiv</a></td></tr>
+    <tr><td>ByteRover</td><td>2026</td><td>LLM 策展的层次化上下文，自动组织记忆层级</td><td><a href="https://arxiv.org/abs/2604.01599" target="_blank">arxiv</a></td></tr>
+    <tr><td>Hindsight</td><td>2025</td><td>分离事实/观点，Profile-conditioned 分层存储</td><td><a href="https://arxiv.org/abs/2512.12818" target="_blank">arxiv</a></td></tr>
+    <tr><td>Memory OS</td><td>2025</td><td>将记忆管理完全抽象为操作系统接口</td><td><a href="https://arxiv.org/abs/2506.06326" target="_blank">arxiv</a></td></tr>
+    <tr><td>Multi-Layered Memory</td><td>2026</td><td>实验对比不同层级设计对长期上下文保持的影响</td><td><a href="https://arxiv.org/abs/2603.29194" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<h3>III. 图结构（Graph-based Memory）</h3>
+
+<p>用知识图谱或关系网络组织记忆，支持多跳推理和关系查询。</p>
+
+<pre><code>[Isabella] ──knows──→ [John]
+    │                    │
+  works_at            lives_in
+    │                    │
+    ▼                    ▼
+[Café]              [Oak Street]</code></pre>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>特点</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>AriGraph</td><td>2024</td><td>构建融合语义+episodic记忆的图，多跳检索</td><td><a href="https://arxiv.org/abs/2407.04363" target="_blank">arxiv</a></td></tr>
+    <tr><td>Zep</td><td>2025</td><td>时间感知知识图谱，支持语义+时间混合查询</td><td><a href="https://arxiv.org/abs/2501.13956" target="_blank">arxiv</a></td></tr>
+    <tr><td>Graph-based Agent Memory Survey</td><td>2026</td><td>系统综述图结构在 Agent 记忆中的角色</td><td><a href="https://arxiv.org/abs/2602.05665" target="_blank">arxiv</a></td></tr>
+    <tr><td>Trainable Graph Memory</td><td>2025</td><td>可训练的图记忆，从经验中学习策略</td><td><a href="https://arxiv.org/abs/2511.07800" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<p><strong>优点</strong>：支持关系推理（"Isabella 认识的人中谁住在 Oak Street？"）</p>
+<p><strong>缺点</strong>：图构建和维护成本高，需要实体/关系抽取</p>
+
+<h3>IV. 数据库支撑（Database-backed Memory）</h3>
+
+<p>用结构化数据库存储记忆，通过 SQL 或结构化查询检索。</p>
+
+<table>
+  <thead>
+    <tr><th>论文</th><th>年份</th><th>特点</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>ChatDB</td><td>2023</td><td>用 SQL 数据库作为 LLM 的符号记忆，生成 SQL 查询检索</td><td><a href="https://arxiv.org/abs/2306.03901" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<p><strong>优点</strong>：精确查询（"昨天下午3点我和谁说过话？"），无模糊匹配</p>
+<p><strong>缺点</strong>：需要预定义 schema，灵活性低</p>
+
+<hr>
+
+<h2>三、关键综述论文（入口）</h2>
+
+<table>
+  <thead>
+    <tr><th>综述</th><th>年份</th><th>关注点</th><th>链接</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A Survey on the Memory Mechanism of LLM-based Agents</td><td>2024</td><td><strong>最推荐的入门综述</strong>，系统覆盖记忆的读/写/管理</td><td><a href="https://arxiv.org/abs/2404.13501" target="_blank">arxiv</a></td></tr>
+    <tr><td>Memory in the Age of AI Agents</td><td>2025</td><td>从形式/功能/动态三维度分析，区分事实/经验/工作记忆</td><td><a href="https://arxiv.org/abs/2512.13564" target="_blank">arxiv</a></td></tr>
+    <tr><td>From Human Memory to AI Memory</td><td>2025</td><td>连接认知科学和AI记忆，参数记忆 vs 非参数记忆</td><td><a href="https://arxiv.org/abs/2504.15965" target="_blank">arxiv</a></td></tr>
+    <tr><td>Rethinking Memory Mechanisms of Foundation Agents</td><td>2026</td><td>最新综述，覆盖规划/工具/多模态场景下的记忆</td><td><a href="https://arxiv.org/abs/2602.06052" target="_blank">arxiv</a></td></tr>
+    <tr><td>Diagnosing Retrieval vs. Utilization Bottlenecks</td><td>2026</td><td><strong>关键发现</strong>：检索方法比写入策略影响大20个百分点</td><td><a href="https://arxiv.org/abs/2603.02473" target="_blank">arxiv</a></td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>四、演进时间线</h2>
+
+<pre><code>2020  DPR                    密集检索奠基
+  │
+2022  Contriever             无监督密集检索
+  │
+2023  ★ Generative Agents    三因子融合检索（开山之作）
+  │   Reflexion              episodic memory buffer
+  │   MemGPT/Letta           OS式分层记忆
+  │   ChatDB                 SQL符号记忆
+  │   SCM                    自控制记忆流
+  │   MemoryBank             遗忘曲线动态强度
+  │
+2024  Survey (Memory Mech.)  首篇记忆机制综述
+  │   AriGraph               图结构+episodic记忆
+  │
+2025  A-Mem                  Zettelkasten式自组织
+  │   MemR3                  反思式检索路由
+  │   Mem0                   生产级记忆层
+  │   Hindsight              事实/观点分离
+  │   Zep                    时间感知知识图谱
+  │   Memory OS              记忆操作系统抽象
+  │   Trainable Graph Mem    可训练图记忆
+  │   Survey (Age of Agents) 形式/功能/动态综述
+  │
+2026  AgeMem                 LTM/STM统一策略学习
+  │   ByteRover              层次化上下文策展
+  │   Retrieval Bottleneck   检索 vs 利用瓶颈诊断
+  │   Graph Memory Survey    图记忆综述
+  │   Multi-Layered Eval     分层架构实验对比</code></pre>
+
+<hr>
+
+<h2>五、核心发现与趋势</h2>
+
+<h3>发现 1：检索比写入更重要</h3>
+
+<blockquote>"检索方法是决定性因素，不同检索方法的准确率差距达 20 个百分点，而写入策略的差距仅 3-8 个百分点。"  — Diagnosing Retrieval vs. Utilization (2026)</blockquote>
+
+<p><strong>含义</strong>：优化"怎么找"比优化"怎么存"回报更大。</p>
+
+<h3>发现 2：从静态评分到动态路由</h3>
+
+<ul>
+  <li><strong>2023 (小镇)</strong>：固定权重的三因子加权</li>
+  <li><strong>2025 (MemR3)</strong>：路由器动态选择 retrieve/reflect/answer</li>
+  <li><strong>2026 (AgeMem)</strong>：将记忆操作作为可学习的 tool actions</li>
+</ul>
+
+<p>趋势：<strong>检索策略本身在变成可学习的</strong>。</p>
+
+<h3>发现 3：从扁平到结构化</h3>
+
+<ul>
+  <li><strong>2023</strong>：扁平列表 + 向量检索（小镇）</li>
+  <li><strong>2024-25</strong>：图结构 + 关系推理（AriGraph, Zep）</li>
+  <li><strong>2025-26</strong>：多层混合结构（ByteRover, Memory OS）</li>
+</ul>
+
+<p>趋势：<strong>记忆结构在向操作系统和知识图谱的方向演进</strong>。</p>
+
+<h3>发现 4：反思是高级检索</h3>
+
+<p>小镇中的 Reflection 本质上是<strong>对检索结果的再加工</strong>——从具体观察中提炼抽象认知，存回记忆流后在未来被检索到。这不是独立于检索的机制，而是<strong>检索的增强回路</strong>。</p>
+
+<hr>
+
+<h2>六、推荐阅读路径</h2>
+
+<pre><code>入门（理解问题）：
+  Generative Agents 原文 Section 3.2 → Memory Survey (2404.13501)
+
+深入（掌握方法）：
+  扁平流：Generative Agents → Reflexion → SCM
+  分层：MemGPT → Mem0 → Memory OS
+  图结构：AriGraph → Zep → Graph Memory Survey
+
+前沿（把握趋势）：
+  A-Mem → MemR3 → AgeMem → Retrieval Bottleneck 论文</code></pre>
+
+</section>
+
+</div><!-- end .main -->
+
+<!-- Back to Top -->
+<button class="back-to-top" onclick="window.scrollTo({top:0})" aria-label="Back to top">&#8593;</button>
+
+<script>
+// Back-to-top visibility
+const btn = document.querySelector('.back-to-top');
+window.addEventListener('scroll', () => {
+  btn.classList.toggle('visible', window.scrollY > 400);
+});
+
+// Close mobile sidebar when clicking a link
+document.querySelectorAll('.sidebar nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelector('.sidebar').classList.remove('open');
+  });
+});
+
+// Active nav highlight on scroll
+const sections = document.querySelectorAll('.chapter');
+const navLinks = document.querySelectorAll('.sidebar nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - 80) current = sec.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+</body>
+</html>
